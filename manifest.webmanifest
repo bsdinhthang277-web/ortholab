@@ -1,0 +1,20 @@
+{
+  "name": "OrthoLab – Trình Soạn Bệnh Án Chỉnh Nha",
+  "short_name": "OrthoLab",
+  "description": "Chọn dấu hiệu lâm sàng, nhập số đo, tải về bệnh án chỉnh nha (Word, PDF, PowerPoint).",
+  "lang": "vi",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
+  "background_color": "#fbf8fd",
+  "theme_color": "#c9b6ff",
+  "categories": ["medical", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
