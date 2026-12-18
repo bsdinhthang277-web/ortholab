@@ -34776,9 +34776,7 @@ const LS_MYNORMS = "orthoReport.mynorms.v1" + KS;
 const normInputs = {};
 let presetChipsDraw = null;
 const PRESETS = {
-  "Steiner (chuẩn)": {},
-  "Người Saudi trưởng thành (Al-Jasser 2000)": { sna: [82.7, 4.0], snb: [79.8, 3.6], anb: [2.9, 1.9], snmp: [30.5, 4.7], u1na: [23.6, 5.4], u1nam: [4.9, 2.5], l1nb: [28.3, 5.0], l1nbm: [5.8, 2.6], ii: [125.3, 7.9] },
-  "Trẻ em Ai Cập 6–12 tuổi (Fouda 2020)": { sna: [80.8, 3.3], snb: [76.8, 3.5], anb: [3.9, 2.5], snmp: [35.6, 5.2], u1nam: [4.1, 2.0], l1nb: [28.2, 7.8], l1nbm: [5.2, 1.8], ii: [127.0, 11.4] }
+  "Steiner (chuẩn)": {}
 };
 function myNorms() { try { return JSON.parse(store.get(LS_MYNORMS) || "null"); } catch (e) { return null; } }
 function applyPreset(name, quiet) {
@@ -34810,7 +34808,6 @@ function renderCeph() {
   const saveMine = el("button", { type: "button", class: "btn small", text: "Lưu bộ chuẩn hiện tại thành \"Chuẩn của tôi\"" });
   saveMine.addEventListener("click", () => { store.set(LS_MYNORMS, JSON.stringify(norms)); state.cephset = "Chuẩn của tôi"; drawPresets(); changed(true); say("Đã lưu thành \"Chuẩn của tôi\".", "ok"); });
   wrap.appendChild(el("div", { class: "presetbar" }, [el("span", { class: "hint", text: "Bộ giá trị chuẩn:" }), presetRow, saveMine]));
-  wrap.appendChild(el("p", { class: "hint", text: "Chỉ số nào không được nghiên cứu báo cáo sẽ giữ giá trị chuẩn Steiner. Nguồn: Al-Jasser, Saudi Med J 2000;21:746–750 · Fouda, Egyptian Dental Journal 2020;66." }));
   t.appendChild(el("thead", null, [el("tr", null, ["Chỉ số", "Giá trị", "Chuẩn", "± SD", "Diễn giải"].map(h => el("th", { text: h })))]));
   const tb = el("tbody");
   CEPH.forEach(c => {
@@ -36942,6 +36939,7 @@ $("#vs-preview").addEventListener("click", () => setView("preview"));
 
 /* ---------------- Updating older drafts and files ---------------- */
 function migrate() {
+if (/Saudi|Ai C\u1eadp/.test(state.cephset || "")) state.cephset = "Steiner (chu\u1ea9n)"; // bộ chuẩn đã bỏ -> về Steiner
 { const fx = v => typeof v === "string" ? v.replace(/n\u01b0\u1edbu/g, "l\u1ee3i").replace(/N\u01b0\u1edbu/g, "L\u1ee3i") : Array.isArray(v) ? v.map(fx) : v; for (const k in state) state[k] = fx(state[k]); } // đổi "nướu" -> "lợi" trong hồ sơ cũ
 { const old = [].concat(state.maxext || [], state.extpattern || []); if (old.length && !state.ext) { const m = { "Upper right and left 4s": ["UR4","UL4"], "Upper right and left 5s": ["UR5","UL5"], "Lower right and left 4s": ["LR4","LL4"], "Lower right and left 5s": ["LR5","LL5"], "Upper 4s": ["UR4","UL4"], "Lower 4s": ["LR4","LL4"], "Upper 5s": ["UR5","UL5"], "Lower 5s": ["LR5","LL5"], "Upper 4s and lower 5s": ["UR4","UL4","LR5","LL5"], "Third molars": ["UR8","UL8","LR8","LL8"] }; state.ext = [...new Set(old.flatMap(x => m[x] || []))]; } delete state.maxext; delete state.extpattern; }
 if (Array.isArray(state.opg)) state.opg = state.opg.filter(x => x !== "Missing teeth (see notes)");
