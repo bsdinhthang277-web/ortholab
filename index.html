@@ -34110,7 +34110,6 @@ const SCHEMA = [
     { t: "multi", id: "adjuncts", label: "Biện pháp hỗ trợ", when: mechHere, opts: [
       ...ADJUNCTS ] },
     { t: "notes", id: "camo_notes", label: "Ghi chú cơ học điều trị", placeholder: "Ghi chú tự do về cơ học cho ca này (không bắt buộc)", when: mechHere },
-    { t: "single", id: "simref", label: "Gửi phẫu thuật viên báo cáo mô phỏng điều trị", when: isSurg, opts: ["Có", "Không"] },
     { t: "sub", label: "Phẫu thuật hàm trên", when: isSurg },
     { t: "single", id: "maxsurg", label: "Kỹ thuật", when: isSurg, opts: [
       "Không", "Le Fort I (1 mảnh)", "Le Fort I (2 mảnh)", "Le Fort I (3 mảnh)", "SARPE" ] },
@@ -35333,7 +35332,7 @@ function buildModel(s) {
     if (has(s.presurg_notes)) B.push({ t: "lead", label: "Ghi chú trình tự: ", text: s.presurg_notes.trim() });
     const maxOn = s.maxsurg && s.maxsurg !== "Không", manOn = s.mansurg && s.mansurg !== "Không";
     const kind = maxOn && manOn ? "Phẫu thuật chỉnh hình hai hàm" : "Phẫu thuật chỉnh hình xương";
-    B.push({ t: "phase", text: "Giai đoạn " + ph++ + " – " + kind, mark: s.simref === "Có" ? "Vui lòng đọc báo cáo mô phỏng điều trị" : "" });
+    B.push({ t: "phase", text: "Giai đoạn " + ph++ + " – " + kind });
     const sExt = surgExtOn(s) && !isPreSurg(s) ? (s.ext || []) : []; // răng nhổ trong giai đoạn tiền phẫu được liệt kê ở giai đoạn đó
     const upExt = maxOn ? sExt.filter(c => c[0] === "U") : [];
     const otherExt = sExt.filter(c => !upExt.includes(c));
