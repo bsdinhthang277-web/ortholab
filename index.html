@@ -33756,6 +33756,7 @@ details.dd > summary, details.sec details.dd > summary { border-radius: 999px; b
 
 .appfoot { color: var(--muted); }
 
+.dimlbl { font-size: 12px; font-weight: 600; color: var(--cc, var(--muted)); margin: 2px 0 -2px; }
 table.grid tr.rkgroup th { background: color-mix(in srgb, var(--cc, #c77700) 16%, white); color: var(--cc, #c77700); text-transform: uppercase; letter-spacing: .06em; font-size: 11.5px; }
 @media (max-width: 1050px) {
   .topbar .cover { height: 120px; }
@@ -34397,6 +34398,7 @@ function renderField(f) {
       if (f.hint) lspan.appendChild(el("span", { class: "hint", text: " · " + f.hint }));
       node.appendChild(lspan);
       const chips = el("div", { class: "chips " + (f.plain ? "single" : f.t), role: "group", "aria-labelledby": lid });
+      const dimGroups = /^[po]_(skel|dent|soft)$/.test(f.id) ? {} : null;
       f.opts.forEach(o => {
         const b = el("button", { type: "button", class: "chip", "data-id": f.id, "data-val": o, "aria-pressed": "false", text: o });
         b.addEventListener("click", () => {
@@ -34411,9 +34413,17 @@ function renderField(f) {
           }
           changed();
         });
-        chips.appendChild(b);
+        if (dimGroups) { const k = dimsOf(o)[0]; (dimGroups[k] = dimGroups[k] || []).push(b); }
+        else chips.appendChild(b);
       });
-      node.appendChild(chips);
+      if (dimGroups) {
+        ["ap", "v", "t", "o"].filter(k => dimGroups[k]).forEach(k => {
+          node.appendChild(el("div", { class: "dimlbl", text: DIM_NAMES[k] }));
+          const c = el("div", { class: "chips multi", role: "group", "aria-label": f.label + " – " + DIM_NAMES[k] });
+          dimGroups[k].forEach(b => c.appendChild(b));
+          node.appendChild(c);
+        });
+      } else node.appendChild(chips);
       break;
     }
     case "num": case "text": case "date": {
@@ -35406,7 +35416,9 @@ function buildModel(s) {
     s.retained_st !== "Không" ? planObjectives(s, "retained", "rplan_", { "Nhổ răng": "Nhổ răng sữa tồn tại ", "Giữ lại và theo dõi": "Giữ lại và theo dõi răng sữa tồn tại " }, true) : [],
     s.superno_st !== "Không" ? planObjectives(s, "superno", "splan_", { "Nhổ răng": "Nhổ răng dư liên quan đến ", "Giữ lại và theo dõi": "Giữ lại và theo dõi răng dư liên quan đến " }) : []);
   const skelP = PL.skel, softP = PL.soft;
-  const pl = [["Xương", skelP, combineProblems(AO.skel, s.o_skel, OX)], ["Răng", mergeSides(dentP), dentO], ["Mô mềm", mergeLips(softP), combineProblems(AO.soft, s.o_soft, OX)]]
+  const allP = skelP.concat(mergeSides(dentP), mergeLips(softP));
+  const allO = combineProblems(AO.skel, s.o_skel, OX).concat(dentO, combineProblems(AO.soft, s.o_soft, OX));
+  const pl = ["ap", "v", "t", "o"].map(k => [DIM_NAMES[k], allP.filter(x => dimsOf(x).includes(k)), allO.filter(x => dimsOf(x).includes(k))])
     .filter(r => has(r[1]) || has(r[2]));
   if (pl.length) B.push({ t: "problems", rows: pl });
 
@@ -35670,6 +35682,19 @@ function mechItems(s, withExt) {
   if (has(s.adjuncts)) it.push(["Biện pháp hỗ trợ", joinList(s.adjuncts.map((x, i) => i ? lc(x) : x))]);
   if (has(s.camo_notes)) it.push(["Ghi chú", s.camo_notes.trim()]);
   return it;
+}
+
+// Chia vấn đề / mục tiêu theo 3 chiều không gian: trước–sau (ap), đứng (v), ngang (t); không thuộc chiều nào -> khác (o)
+const DIM_NAMES = { ap: "Chiều trước–sau", v: "Chiều đứng", t: "Chiều ngang", o: "Khác" };
+function dimsOf(text) {
+  const x = String(text).toLowerCase(), d = [];
+  const T = /chiều ngang|cắn chéo răng sau|cắn chéo ở|cắn chéo theo răng|lưỡi kéo|đường giữa|không cân xứng|nghiêng mặt phẳng khớp cắn|trượt hàm|điều chỉnh cắn chéo/;
+  const V = /chiều dọc|chiều cao|góc cao|góc thấp|góc mmp|cắn sâu|cắn hở|cắn phủ|spee|hở lợi|đường cười/;
+  const AP = /class i|class ii|class iii|nhô|lùi|cắn chìa|ngả trước|ngả sau|cắn chéo răng trước|cắn đối đầu|tương quan|kéo lùi|dựng thẳng|mặt nhìn ngang|góc mũi môi|cằm|vị trí môi/;
+  if (AP.test(x)) d.push("ap");
+  if (V.test(x)) d.push("v");
+  if (T.test(x) && !/cắn chéo răng trước/.test(x)) d.push("t");
+  return d.length ? d : ["o"];
 }
 function mergeSides(list) {
   const out = [], idx = {};
