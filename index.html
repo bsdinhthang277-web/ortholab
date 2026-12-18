@@ -34188,19 +34188,6 @@ const SCHEMA = [
       "Hàm duy trì cố định mặt trong hàm trên và hàm dưới", "Hàm duy trì trong suốt (vacuum-formed) hàm trên và hàm dưới", "Hàm duy trì Hawley" ] },
     { t: "notes", id: "tx_notes" }
   ]},
-  { id: "comments", title: "Lưu ý", fields: [
-    { t: "multi", id: "comments", label: "Lưu ý rất quan trọng", opts: [
-      "Cố định vững chắc (rigid fixation) để bảo đảm ổn định",
-      "Vui lòng thực hiện hàm trên trước, sau đó đến hàm dưới",
-      "Vui lòng thực hiện hàm dưới trước, sau đó đến hàm trên",
-      "Vui lòng bảo đảm đạt 3 điểm tiếp xúc (3-point landing); lưu ý sẽ có vướng cộm (xem báo cáo vướng cộm)",
-      "Để tránh nguy cơ mổ lại, vui lòng bảo đảm khớp cắn sau mổ khớp với khớp cắn đã lập kế hoạch (xem mô phỏng khớp cắn sau mổ)",
-      "Nên dùng TADs để cố định hai hàm (IMF) thay cho mắc cài nhằm tránh bong mắc cài",
-      "Sử dụng máng phẫu thuật chế tạo từ kế hoạch ảo cuối cùng",
-      "Kiểm tra vị trí lồi cầu trong ổ khớp trước khi cố định",
-      "Dùng chun dẫn hướng lực nhẹ sau mổ khi cần" ] },
-    { t: "notes", id: "comments_notes" }
-  ]},
   { id: "planimg", title: "Hình ảnh kế hoạch phẫu thuật", fields: [
     { t: "sub", label: "Khớp cắn dự kiến sau mổ" },
     { t: "images", group: "postop" },
@@ -35438,12 +35425,6 @@ function buildModel(s) {
 
   // Lưu ý
   const a0 = B.length;
-  if (has(s.comments) || has(s.comments_notes)) {
-    B.push({ t: "h", text: "Lưu ý" });
-    const items = (s.comments || []).slice();
-    if (has(s.comments_notes)) items.push(s.comments_notes.trim());
-    B.push({ t: "comments", items });
-  }
   const planGroups = [["postop", "Khớp cắn dự kiến sau mổ"], ["sim", "Mô phỏng trước và sau mổ"], ["meas", "Số đo phẫu thuật và vướng cộm khớp cắn"], ["more", "Ảnh bổ sung"]];
   if (planGroups.some(([g]) => IMG_GROUPS[g].slots.some(([k]) => images[k]))) {
     B.push({ t: "h", text: "Hình ảnh kế hoạch phẫu thuật" });
