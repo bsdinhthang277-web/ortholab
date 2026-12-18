@@ -33846,8 +33846,8 @@ const CEPH = [
   { k: "snb", label: "SNB", unit: "°", norm: 80, sd: 2, hi: "Xương hàm dưới nhô", lo: "Xương hàm dưới lùi", n: "Bình thường – vị trí xương hàm dưới" },
   { k: "anb", label: "ANB", unit: "°", norm: 2, sd: 2, hi: "Tương quan xương Class II", lo: "Tương quan xương Class III", n: "Bình thường – tương quan xương Class I" },
   { k: "wits", label: "Chỉ số Wits", unit: "mm", norm: 0, sd: 2, hi: "Tương quan hai hàm Class II", lo: "Tương quan hai hàm Class III", n: "Bình thường – tương quan hai hàm Class I" },
-  { k: "mmpa", label: "MMPA", unit: "°", norm: 27, sd: 4, hi: "Góc cao (kiểu tăng trưởng theo chiều dọc)", lo: "Góc thấp (kiểu tăng trưởng theo chiều ngang)", n: "Bình thường – góc trung bình" },
-  { k: "snmp", label: "SN–MP", unit: "°", norm: 32, sd: 5, hi: "Góc cao (kiểu tăng trưởng theo chiều dọc)", lo: "Góc thấp (kiểu tăng trưởng theo chiều ngang)", n: "Bình thường – góc trung bình" },
+  { k: "mmpa", label: "MMPA", unit: "°", norm: 27, sd: 4, hi: "Góc cao (kiểu tăng trưởng theo kích thước dọc)", lo: "Góc thấp (kiểu tăng trưởng theo chiều ngang)", n: "Bình thường – góc trung bình" },
+  { k: "snmp", label: "SN–MP", unit: "°", norm: 32, sd: 5, hi: "Góc cao (kiểu tăng trưởng theo kích thước dọc)", lo: "Góc thấp (kiểu tăng trưởng theo chiều ngang)", n: "Bình thường – góc trung bình" },
   { k: "lafh", label: "Tỷ lệ LAFH", unit: "%", norm: 55, sd: 2, hi: "Tăng chiều cao tầng mặt dưới", lo: "Giảm chiều cao tầng mặt dưới", n: "Bình thường – chiều cao tầng mặt dưới" },
   { k: "u1sn", label: "U1–SN", unit: "°", norm: 103, sd: 6, hi: "Răng cửa trên ngả trước", lo: "Răng cửa trên ngả sau", n: "Bình thường – độ nghiêng răng cửa trên" },
   { k: "u1na", label: "U1–NA", unit: "°", norm: 22, sd: 3, hi: "Răng cửa trên ngả trước", lo: "Răng cửa trên ngả sau", n: "Bình thường – độ nghiêng răng cửa trên" },
@@ -33890,7 +33890,7 @@ const RICK = [
   { g: 4, k: "rk_opmp", label: "OP-MP", unit: "°", norm: 13.2, sd: 3.7, hi: "Mặt phẳng cắn dốc so với nền hàm dưới", lo: "Mặt phẳng cắn nằm ngang so với nền hàm dưới", n: "Bình thường – mặt phẳng cắn so với hàm dưới" },
   { g: 4, k: "rk_mxoc", label: "MxOcP/TVL", unit: "°", norm: 90, sd: 0, hi: "Mặt phẳng cắn hàm trên nghiêng dốc so với TVL", lo: "", n: "Bình thường – mặt phẳng cắn hàm trên" },
   { g: 4, k: "rk_opfh", label: "OP-FH", unit: "°", norm: 7, sd: 2, hi: "Mặt phẳng cắn dốc hơn bình thường so với FH", lo: "", n: "Bình thường – mặt phẳng cắn so với FH" },
-  { g: 5, k: "rk_bjork", label: "Bjork (constructed)", unit: "°", norm: 396, sd: 6, hi: "Tăng trưởng ra sau–xuống dưới (chiều dọc, bất lợi)", lo: "Tăng trưởng ra trước (chiều ngang, thuận lợi)", n: "Bình thường – hướng tăng trưởng cân bằng" }
+  { g: 5, k: "rk_bjork", label: "Bjork (constructed)", unit: "°", norm: 396, sd: 6, hi: "Tăng trưởng ra sau–xuống dưới (kích thước dọc, bất lợi)", lo: "Tăng trưởng ra trước (chiều ngang, thuận lợi)", n: "Bình thường – hướng tăng trưởng cân bằng" }
 ];
 const ALLCEPH = CEPH.concat(RICK);
 
@@ -33966,8 +33966,8 @@ const SCHEMA = [
     ]},
     { t: "single", id: "gummy", label: "Cười hở lợi", opts: ["Có", "Không"] },
     { t: "row", cls: "measure", when: s => s.gummy === "Có", fields: [
-      { t: "num", id: "gummy_ant", label: "Mức hở lợi – vùng trước", unit: "mm" },
-      { t: "num", id: "gummy_post", label: "Mức hở lợi – vùng sau", unit: "mm" }
+      { t: "num", id: "gummy_ant", label: "Mức hở lợi – phía trước", unit: "mm" },
+      { t: "num", id: "gummy_post", label: "Mức hở lợi – phía sau", unit: "mm" }
     ]},
     { t: "row", cls: "measure", fields: [
       { t: "num", id: "uliplen", label: "Chiều dài môi trên", unit: "mm" },
@@ -33999,7 +33999,7 @@ const SCHEMA = [
     ]},
     { t: "copy", label: "R3 bên trái giống bên phải", pairs: [["canine_r", "canine_l"], ["canine_r_u", "canine_l_u"], ["canine_r_pos", "canine_l_pos"]] },
     { t: "single", id: "incisors", label: "Tương quan răng cửa", opts: ["Class I", "Class II div 1", "Class II div 2", "Class III"] },
-    { t: "single", id: "bite", label: "Tương quan chiều dọc", opts: ["Độ cắn phủ bình thường", "Cắn sâu", "Cắn hở", "Cắn đối đầu"] },
+    { t: "single", id: "bite", label: "Tương quan kích thước dọc", opts: ["Độ cắn phủ bình thường", "Cắn sâu", "Cắn hở", "Cắn đối đầu"] },
     { t: "row", cls: "measure", fields: [
       { t: "num", id: "overjet", label: "Độ cắn chìa (overjet)", unit: "mm" },
       { t: "num", id: "overbite", label: "Độ cắn phủ (overbite)", unit: "%" }
@@ -34087,13 +34087,13 @@ const SCHEMA = [
     { t: "multi", id: "p_skel", label: "Vấn đề về xương", opts: [
       "Kiểu xương Class I", "Kiểu xương Class II", "Kiểu xương Class III", "Nhô hai hàm", "Lùi hai hàm",
       "Xương hàm trên nhô", "Xương hàm trên lùi", "Xương hàm dưới nhô", "Xương hàm dưới lùi",
-      "Thừa chiều dọc hàm trên vùng trước", "Thừa chiều dọc hàm trên vùng sau", "Thừa chiều dọc hàm trên toàn bộ",
+      "Tăng kích thước dọc hàm trên phía trước", "Tăng kích thước dọc hàm trên phía sau", "Tăng kích thước dọc hàm trên toàn bộ",
       "Tăng chiều cao tầng mặt dưới", "Giảm chiều cao tầng mặt dưới",
       "Thiếu chiều ngang hàm trên", "Mặt không cân xứng" ] },
     { t: "single", id: "cleft", label: "Khe hở môi – vòm miệng", hint: "liên kết với tiền sử và X-quang", opts: CLEFT },
     { t: "autoprob", cat: "oskel" },
     { t: "multi", id: "o_skel", label: "Mục tiêu về xương", opts: [
-      "Điều chỉnh biến dạng xương", "Điều chỉnh nhô hai hàm", "Điều chỉnh thừa chiều dọc hàm trên",
+      "Điều chỉnh biến dạng xương", "Điều chỉnh nhô hai hàm", "Điều chỉnh tăng kích thước dọc hàm trên",
       "Điều chỉnh mặt không cân xứng", "Điều chỉnh bất tương xứng chiều ngang", "Che giấu bất tương xứng xương", "Điều chỉnh tăng trưởng", "Ghép xương ổ răng" ] },
     { t: "autoprob", cat: "dent" },
     { t: "multi", id: "p_dent", label: "Vấn đề về răng", opts: [
@@ -34213,7 +34213,7 @@ const SCHEMA = [
     { t: "row", cls: "measure", when: s => isSurg(s) && has(s.genio), fields: [
       { t: "num", id: "genio_ap", label: "Đưa ra trước / đẩy lùi", unit: "mm", when: s => (s.genio || []).some(x => /Đưa ra trước|Đẩy lùi/.test(x)) },
       { t: "num", id: "genio_lat", label: "Trượt ngang", unit: "mm", when: s => (s.genio || []).some(x => /Trượt ngang/.test(x)) },
-      { t: "num", id: "genio_vt", label: "Thay đổi chiều dọc", unit: "mm", when: s => (s.genio || []).some(x => /chiều cao/.test(x)) }
+      { t: "num", id: "genio_vt", label: "Thay đổi kích thước dọc", unit: "mm", when: s => (s.genio || []).some(x => /chiều cao/.test(x)) }
     ]},
     { t: "notes", id: "surg_notes", label: "Ghi chú di chuyển phẫu thuật", placeholder: "Ghi chú tự do về bất kỳ di chuyển phẫu thuật nào (không bắt buộc)", when: isSurg },
     { t: "sub", label: "Chỉnh nha hậu phẫu", when: isSurg },
@@ -34576,8 +34576,8 @@ function autoObjectives(s) {
   }
   if (any(P.skel, /Nhô hai hàm/)) add(skel, "Điều chỉnh nhô hai hàm");
   if (any(P.skel, /Lùi hai hàm/)) add(skel, "Điều chỉnh lùi hai hàm");
-  if (any(P.skel, /Thừa chiều dọc hàm trên/i)) add(skel, "Điều chỉnh thừa chiều dọc hàm trên");
-  if (any(P.skel, /Góc cao|Tăng chiều cao tầng mặt dưới/)) add(skel, "Kiểm soát chiều dọc");
+  if (any(P.skel, /Tăng kích thước dọc hàm trên/i)) add(skel, "Điều chỉnh tăng kích thước dọc hàm trên");
+  if (any(P.skel, /Góc cao|Tăng chiều cao tầng mặt dưới/)) add(skel, "Kiểm soát kích thước dọc");
   if (any(P.skel, /Góc thấp|Giảm chiều cao tầng mặt dưới/)) add(skel, "Tăng chiều cao tầng mặt dưới");
   if (any(P.skel, /không cân xứng/i)) add(skel, "Điều chỉnh mặt không cân xứng");
   if (any(P.skel, /chiều ngang/)) add(skel, "Điều chỉnh bất tương xứng chiều ngang");
@@ -34692,7 +34692,7 @@ function autoProblems(s) {
   lip(s.ulip, "ule", "trên"); lip(s.llip, "lle", "dưới");
   if (s.lips === "Không khép kín") soft.push("Môi không khép kín");
   if (s.lips === "Có thể khép kín") soft.push("Môi chỉ khép kín khi gắng sức");
-  if (s.gummy === "Có") soft.push("Cười hở lợi" + (has(s.gummy_ant) ? " (" + mm(s.gummy_ant) + " vùng trước)" : ""));
+  if (s.gummy === "Có") soft.push("Cười hở lợi" + (has(s.gummy_ant) ? " (" + mm(s.gummy_ant) + " phía trước)" : ""));
   if (s.nla_clin === "Nhọn" || ce("nla") === "lo") soft.push("Góc mũi môi nhọn");
   if (s.nla_clin === "Tù" || ce("nla") === "hi") soft.push("Góc mũi môi tù");
   if (s.chin === "Lùi") soft.push("Cằm kém phát triển");
@@ -35290,8 +35290,8 @@ function buildModel(s) {
   if (has(s.cant)) front.push(["Nghiêng mặt phẳng khớp cắn", s.cant === "Không" ? "Không" : s.cant + (has(s.cant_mm) ? " " + mm(s.cant_mm) : "")]);
   if (s.gummy === "Có") {
     const parts = [];
-    if (has(s.gummy_ant)) parts.push(mm(s.gummy_ant) + " vùng trước");
-    if (has(s.gummy_post)) parts.push(mm(s.gummy_post) + " vùng sau");
+    if (has(s.gummy_ant)) parts.push(mm(s.gummy_ant) + " phía trước");
+    if (has(s.gummy_post)) parts.push(mm(s.gummy_post) + " phía sau");
     front.push(["Cười hở lợi", parts.length ? parts.join(", ") : "Có"]);
   } else if (s.gummy === "Không") front.push(["Cười hở lợi", "Không"]);
   if (has(s.uliplen)) front.push(["Chiều dài môi trên", mm(s.uliplen)]);
@@ -35604,7 +35604,7 @@ const PT_PROBLEMS = [
   [/Kiểu xương Class II|Xương hàm dưới lùi/, "Hàm dưới ở phía sau so với hàm trên", "The lower jaw is set back compared with the upper jaw"],
   [/Kiểu xương Class III|Xương hàm dưới nhô|Xương hàm trên lùi/, "Hàm dưới ở phía trước so với hàm trên", "The lower jaw is ahead of the upper jaw"],
   [/Xương hàm trên nhô/, "Hàm trên nhô ra trước", "The upper jaw is positioned forward"],
-  [/Góc cao|Tăng chiều cao tầng mặt dưới|Thừa chiều dọc hàm trên/i, "Tầng mặt dưới dài", "The lower part of the face is long"],
+  [/Góc cao|Tăng chiều cao tầng mặt dưới|Tăng kích thước dọc hàm trên/i, "Tầng mặt dưới dài", "The lower part of the face is long"],
   [/không cân xứng/i, "Mặt không cân xứng hai bên", "The face is not symmetrical"],
   [/Cười hở lợi/, "Hở nhiều lợi khi cười", "Too much gum shows when smiling"],
   [/khép kín/, "Hai môi khó khép lại ở trạng thái nghỉ", "The lips do not close easily at rest"],
@@ -35689,7 +35689,7 @@ const DIM_NAMES = { ap: "Chiều trước–sau", v: "Chiều đứng", t: "Chi�
 function dimsOf(text) {
   const x = String(text).toLowerCase(), d = [];
   const T = /chiều ngang|cắn chéo răng sau|cắn chéo ở|cắn chéo theo răng|lưỡi kéo|đường giữa|không cân xứng|nghiêng mặt phẳng khớp cắn|trượt hàm|điều chỉnh cắn chéo/;
-  const V = /chiều dọc|chiều cao|góc cao|góc thấp|góc mmp|cắn sâu|cắn hở|cắn phủ|spee|hở lợi|đường cười/;
+  const V = /kích thước dọc|chiều cao|góc cao|góc thấp|góc mmp|cắn sâu|cắn hở|cắn phủ|spee|hở lợi|đường cười/;
   const AP = /class i|class ii|class iii|nhô|lùi|cắn chìa|ngả trước|ngả sau|cắn chéo răng trước|cắn đối đầu|tương quan|kéo lùi|dựng thẳng|mặt nhìn ngang|góc mũi môi|cằm|vị trí môi/;
   if (AP.test(x)) d.push("ap");
   if (V.test(x)) d.push("v");
@@ -36994,9 +36994,9 @@ const TEMPLATES = [
   { name: "Class III đang tăng trưởng – face mask", desc: "Thiểu phát hàm trên ở bệnh nhân đang tăng trưởng: face mask kèm RME, sau đó khí cụ cố định.", state: {
     pattern: "Class III", convexity: "Lõm", molar_r: "Class III", molar_l: "Class III", canine_r: "Class III", canine_l: "Class III", incisors: "Class III", crossbite: ["Răng trước"],
     approach: "Điều chỉnh tăng trưởng", growthapp: "Face mask kèm RME", appliance: "Khí cụ cố định – MBT 0.022\"", retention: ["Hàm duy trì cố định mặt trong hàm trên và hàm dưới"] } },
-  { name: "Cắn hở vùng trước – phẫu thuật", desc: "Mặt dài kèm cắn hở: Le Fort I làm lún vùng sau và BSSO đưa ra trước.", state: {
+  { name: "Cắn hở phía trước – phẫu thuật", desc: "Mặt dài kèm cắn hở: Le Fort I làm lún phía sau và BSSO đưa ra trước.", state: {
     pattern: "Class II", convexity: "Lồi", lfh: "Tăng", mmpa_clin: "Tăng", lips: "Không khép kín", bite: "Cắn hở",
-    p_skel: ["Thừa chiều dọc hàm trên vùng sau"], approach: "Phẫu thuật chỉnh hình xương (orthognathic)", presurg: "Chỉnh nha tiền phẫu (giải bù trừ và sắp thẳng)", ps_ext: "Không nhổ răng",
+    p_skel: ["Tăng kích thước dọc hàm trên phía sau"], approach: "Phẫu thuật chỉnh hình xương (orthognathic)", presurg: "Chỉnh nha tiền phẫu (giải bù trừ và sắp thẳng)", ps_ext: "Không nhổ răng",
     appliance: "Khí cụ cố định – MBT 0.022\"", maxsurg: "Le Fort I (1 mảnh)", maxrot: "Ngược chiều kim đồng hồ", mansurg: "BSSO đưa ra trước", mansym: "Đối xứng", genio: ["Đưa ra trước"],
     retention: ["Hàm duy trì cố định mặt trong hàm trên và hàm dưới", "Hàm duy trì trong suốt (vacuum-formed) hàm trên và hàm dưới"], comments: ["Cố định vững chắc (rigid fixation) để bảo đảm ổn định"] } }
 ];
@@ -37062,6 +37062,7 @@ $("#vs-preview").addEventListener("click", () => setView("preview"));
 function migrate() {
 if (/Saudi|Ai C\u1eadp/.test(state.cephset || "")) state.cephset = "Steiner (chu\u1ea9n)"; // bộ chuẩn đã bỏ -> về Steiner
 { const fx = v => typeof v === "string" ? v.replace(/n\u01b0\u1edbu/g, "l\u1ee3i").replace(/N\u01b0\u1edbu/g, "L\u1ee3i") : Array.isArray(v) ? v.map(fx) : v; for (const k in state) state[k] = fx(state[k]); } // đổi "nướu" -> "lợi" trong hồ sơ cũ
+{ const W = [["Th\u1eeba", "T\u0103ng"], ["th\u1eeba", "t\u0103ng"], ["v\u00f9ng tr\u01b0\u1edbc", "ph\u00eda tr\u01b0\u1edbc"], ["v\u00f9ng sau", "ph\u00eda sau"], ["chi\u1ec1u d\u1ecdc", "k\u00edch th\u01b0\u1edbc d\u1ecdc"]]; const fx = v => typeof v === "string" ? W.reduce((t, [a, b]) => t.split(a).join(b), v) : Array.isArray(v) ? v.map(fx) : v; for (const k in state) state[k] = fx(state[k]); } // đổi từ ngữ cũ trong hồ sơ cũ (2026-12-18)
 { const old = [].concat(state.maxext || [], state.extpattern || []); if (old.length && !state.ext) { const m = { "Upper right and left 4s": ["UR4","UL4"], "Upper right and left 5s": ["UR5","UL5"], "Lower right and left 4s": ["LR4","LL4"], "Lower right and left 5s": ["LR5","LL5"], "Upper 4s": ["UR4","UL4"], "Lower 4s": ["LR4","LL4"], "Upper 5s": ["UR5","UL5"], "Lower 5s": ["LR5","LL5"], "Upper 4s and lower 5s": ["UR4","UL4","LR5","LL5"], "Third molars": ["UR8","UL8","LR8","LL8"] }; state.ext = [...new Set(old.flatMap(x => m[x] || []))]; } delete state.maxext; delete state.extpattern; }
 if (Array.isArray(state.opg)) state.opg = state.opg.filter(x => x !== "Missing teeth (see notes)");
 if (Array.isArray(state.opg) && state.opg.includes("Impacted third molars")) { state.opg = state.opg.filter(x => x !== "Impacted third molars"); state.impaction = "Có"; }
@@ -37071,7 +37072,7 @@ if (has(state.postseg) && !state.rseg && !state.lseg) { const m = { Protract: "�
 if (has(state.missing) && !state.missing_st) state.missing_st = "Có";
 {
   const swap = (key, from, to) => { if (Array.isArray(state[key]) && state[key].includes(from)) { state[key] = [...new Set(state[key].flatMap(x => x === from ? to : [x]))]; } };
-  swap("p_skel", "Vertical maxillary excess", ["Thừa chiều dọc hàm trên toàn bộ"]);
+  swap("p_skel", "Vertical maxillary excess", ["Tăng kích thước dọc hàm trên toàn bộ"]);
   swap("p_dent", "Class II molar relationship", ["Tương quan R6 Class II (phải)", "Tương quan R6 Class II (trái)"]);
   swap("p_dent", "Class III molar relationship", ["Tương quan R6 Class III (phải)", "Tương quan R6 Class III (trái)"]);
   swap("p_dent", "Crossbite", []);
