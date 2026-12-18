@@ -33886,12 +33886,11 @@ const SCHEMA = [
       { t: "num", id: "age", label: "Tuổi", unit: "tuổi" },
       { t: "date", id: "date", label: "Ngày" }
     ]},
-    { t: "single", id: "gender", label: "Giới tính", opts: ["Nữ", "Nam"] },
-    { t: "text", id: "referrer", label: "Bác sĩ giới thiệu", hint: "không bắt buộc" }
+    { t: "single", id: "gender", label: "Giới tính", opts: ["Nữ", "Nam"] }
   ]},
   { id: "history", title: "Tiền sử y khoa và răng miệng", open: true, fields: [
     { t: "multi", id: "cc", label: "Lý do đến khám", opts: [
-      "Răng trước nhô ra", "Cười hở nướu", "Nụ cười chưa hài hòa", "Mặt nhìn ngang chưa hài hòa", "Răng chen chúc",
+      "Răng trước nhô ra", "Cười hở lợi", "Nụ cười chưa hài hòa", "Mặt nhìn ngang chưa hài hòa", "Răng chen chúc",
       "Răng thưa", "Cắn sâu", "Cắn hở", "Cằm nhô", "Cằm lùi", "Mặt không cân xứng", "Khó khăn khi ăn nhai", "Khe hở môi – vòm miệng" ] },
     { t: "single", id: "cleft", label: "Khe hở môi – vòm miệng", hint: "liên kết với mục vấn đề xương và X-quang", opts: CLEFT,
       when: s => (s.cc || []).includes("Khe hở môi – vòm miệng") || (s.cleft && s.cleft !== "Không") },
@@ -33930,10 +33929,10 @@ const SCHEMA = [
     { t: "row", cls: "measure", when: s => s.cant && s.cant !== "Không", fields: [
       { t: "num", id: "cant_mm", label: "Mức nghiêng", unit: "mm" }
     ]},
-    { t: "single", id: "gummy", label: "Cười hở nướu", opts: ["Có", "Không"] },
+    { t: "single", id: "gummy", label: "Cười hở lợi", opts: ["Có", "Không"] },
     { t: "row", cls: "measure", when: s => s.gummy === "Có", fields: [
-      { t: "num", id: "gummy_ant", label: "Mức hở nướu – vùng trước", unit: "mm" },
-      { t: "num", id: "gummy_post", label: "Mức hở nướu – vùng sau", unit: "mm" }
+      { t: "num", id: "gummy_ant", label: "Mức hở lợi – vùng trước", unit: "mm" },
+      { t: "num", id: "gummy_post", label: "Mức hở lợi – vùng sau", unit: "mm" }
     ]},
     { t: "row", cls: "measure", fields: [
       { t: "num", id: "uliplen", label: "Chiều dài môi trên", unit: "mm" },
@@ -34012,7 +34011,7 @@ const SCHEMA = [
   ]},
   { id: "softtissue", title: "Mô mềm trong miệng", fields: [
     { t: "single", id: "oh", label: "Vệ sinh răng miệng", opts: ["Tốt", "Trung bình", "Kém"] },
-    { t: "single", id: "gingiva", label: "Tình trạng nướu", opts: ["Khỏe mạnh", "Viêm nướu", "Tụt nướu"] },
+    { t: "single", id: "gingiva", label: "Tình trạng lợi", opts: ["Khỏe mạnh", "Viêm lợi", "Tụt lợi"] },
     { t: "notes", id: "soft_notes" }
   ]},
   { id: "radio", title: "Khám X-quang", fields: [
@@ -34084,11 +34083,11 @@ const SCHEMA = [
       "Đạt khớp cắn chức năng ổn định" ] },
     { t: "autoprob", cat: "soft" },
     { t: "multi", id: "p_soft", label: "Vấn đề mô mềm", opts: [
-      "Môi trên nhô", "Môi dưới nhô", "Môi trên lùi", "Môi dưới lùi", "Môi không khép kín", "Cười hở nướu", "Góc mũi môi nhọn",
+      "Môi trên nhô", "Môi dưới nhô", "Môi trên lùi", "Môi dưới lùi", "Môi không khép kín", "Cười hở lợi", "Góc mũi môi nhọn",
       "Góc mũi môi tù", "Cằm kém phát triển", "Cằm nhô", "Vệ sinh răng miệng trung bình", "Vệ sinh răng miệng kém" ] },
     { t: "autoprob", cat: "osoft" },
     { t: "multi", id: "o_soft", label: "Mục tiêu mô mềm", opts: [
-      "Cải thiện thẩm mỹ mặt nhìn ngang", "Cải thiện vị trí môi", "Đạt khả năng khép môi", "Giảm mức hở nướu",
+      "Cải thiện thẩm mỹ mặt nhìn ngang", "Cải thiện vị trí môi", "Đạt khả năng khép môi", "Giảm mức hở lợi",
       "Cải thiện độ nhô của cằm", "Cải thiện thẩm mỹ nụ cười" ] }
   ]},
   { id: "treatment", title: "Kế hoạch điều trị", fields: [
@@ -34212,7 +34211,7 @@ const EXCLUSIVE = [["Vui lòng thực hiện hàm trên trước, sau đó đế
 /* ---------------- Ca ví dụ ---------------- */
 const EXAMPLE = {
   name: "Bệnh nhân ví dụ", gender: "Nữ", date: new Date().toISOString().slice(0, 10),
-  cc: ["Răng trước nhô ra", "Cười hở nướu", "Nụ cười chưa hài hòa", "Mặt nhìn ngang chưa hài hòa"],
+  cc: ["Răng trước nhô ra", "Cười hở lợi", "Nụ cười chưa hài hòa", "Mặt nhìn ngang chưa hài hòa"],
   medical: "Không có bệnh toàn thân",
   pattern: "Class I", convexity: "Lồi", mmpa_clin: "Trung bình", lfh: "Tăng", nla_clin: "Trung bình",
   ulip: "Nhô", llip: "Nhô",
@@ -34224,7 +34223,7 @@ const EXAMPLE = {
   oh: "Trung bình",
   p_skel: ["Kiểu xương Class I", "Nhô hai hàm"], o_skel: ["Điều chỉnh biến dạng xương"],
   p_dent: ["Răng cửa trên và dưới nhô ra trước"], o_dent: ["Đạt độ cắn chìa và cắn phủ phù hợp", "Cải thiện vệ sinh răng miệng"],
-  p_soft: ["Môi trên nhô", "Môi dưới nhô", "Môi không khép kín", "Cười hở nướu"], o_soft: ["Cải thiện thẩm mỹ mặt nhìn ngang", "Cải thiện vị trí môi"],
+  p_soft: ["Môi trên nhô", "Môi dưới nhô", "Môi không khép kín", "Cười hở lợi"], o_soft: ["Cải thiện thẩm mỹ mặt nhìn ngang", "Cải thiện vị trí môi"],
   approach: "Phẫu thuật chỉnh hình xương (orthognathic)", phase1: ["Cải thiện và duy trì vệ sinh răng miệng", "Trám/phục hồi các răng sâu"],
   presurg: "Phẫu thuật trước (surgery-first, không chỉnh nha tiền phẫu)", simref: "Có",
   maxsurg: "Le Fort I (3 mảnh)", ext: ["UR4", "UL4"], sf_ext: "Có nhổ răng",
@@ -34564,11 +34563,11 @@ function autoObjectives(s) {
   if (any(P.soft, /nhìn ngang/)) add(soft, "Cải thiện thẩm mỹ mặt nhìn ngang");
   if (any(P.soft, /Môi (trên|dưới) (nhô|lùi)/)) add(soft, "Cải thiện vị trí môi");
   if (any(P.soft, /khép kín/)) add(soft, "Đạt khả năng khép môi");
-  if (any(P.soft, /Cười hở nướu/)) add(soft, "Giảm mức hở nướu");
+  if (any(P.soft, /Cười hở lợi/)) add(soft, "Giảm mức hở lợi");
   if (any(P.soft, /[Cc]ằm/)) add(soft, "Cải thiện độ nhô của cằm");
   if (any(P.soft, /Đường cười/)) add(soft, "Cải thiện thẩm mỹ nụ cười");
   if (any(P.soft, /mũi môi/)) add(soft, "Cải thiện góc mũi môi");
-  if (any(P.soft, /Viêm nướu|Tụt nướu/)) add(soft, "Cải thiện sức khỏe nướu");
+  if (any(P.soft, /Viêm lợi|Tụt lợi/)) add(soft, "Cải thiện sức khỏe lợi");
   return { skel, dent, soft };
 }
 
@@ -34645,15 +34644,15 @@ function autoProblems(s) {
   lip(s.ulip, "ule", "trên"); lip(s.llip, "lle", "dưới");
   if (s.lips === "Không khép kín") soft.push("Môi không khép kín");
   if (s.lips === "Có thể khép kín") soft.push("Môi chỉ khép kín khi gắng sức");
-  if (s.gummy === "Có") soft.push("Cười hở nướu" + (has(s.gummy_ant) ? " (" + mm(s.gummy_ant) + " vùng trước)" : ""));
+  if (s.gummy === "Có") soft.push("Cười hở lợi" + (has(s.gummy_ant) ? " (" + mm(s.gummy_ant) + " vùng trước)" : ""));
   if (s.nla_clin === "Nhọn" || ce("nla") === "lo") soft.push("Góc mũi môi nhọn");
   if (s.nla_clin === "Tù" || ce("nla") === "hi") soft.push("Góc mũi môi tù");
   if (s.chin === "Lùi") soft.push("Cằm kém phát triển");
   if (s.chin === "Nhô") soft.push("Cằm nhô");
   if (s.smilearc === "Phẳng" || s.smilearc === "Ngược") soft.push("Đường cười " + lc(s.smilearc));
   if (s.oh === "Trung bình" || s.oh === "Kém") soft.push("Vệ sinh răng miệng " + lc(s.oh));
-  if (s.gingiva === "Viêm nướu") soft.push("Viêm nướu");
-  if (s.gingiva === "Tụt nướu") soft.push("Tụt nướu");
+  if (s.gingiva === "Viêm lợi") soft.push("Viêm lợi");
+  if (s.gingiva === "Tụt lợi") soft.push("Tụt lợi");
   return { skel, dent, soft };
 }
 function combineProblems(auto, manual, excl) {
@@ -35165,9 +35164,7 @@ function buildModel(s) {
   B.push({ t: "title", text: "Chẩn đoán và Kế hoạch điều trị Chỉnh nha" });
   B.push({ t: "info", rows: [
     ["Bệnh nhân", has(s.name) ? s.name.trim() : "", "Ngày", has(s.date) ? fmtDate(s.date) : ""],
-    has(s.referrer)
-      ? ["Tuổi / Giới", [has(s.age) ? String(s.age).trim() + " tuổi" : "", s.gender || ""].filter(Boolean).join(", "), "Bác sĩ giới thiệu", s.referrer.trim()]
-      : ["Tuổi", has(s.age) ? String(s.age).trim() + " tuổi" : "", "Giới tính", s.gender || ""]
+    ["Tuổi", has(s.age) ? String(s.age).trim() + " tuổi" : "", "Giới tính", s.gender || ""]
   ]});
   const photos = (g) => {
     const items = IMG_GROUPS[g].slots.filter(([k]) => images[k]).map(([k, label]) => ({ key: k, caption: (state["cap_" + k] || "").trim() || label }));
@@ -35208,8 +35205,8 @@ function buildModel(s) {
     const parts = [];
     if (has(s.gummy_ant)) parts.push(mm(s.gummy_ant) + " vùng trước");
     if (has(s.gummy_post)) parts.push(mm(s.gummy_post) + " vùng sau");
-    front.push(["Cười hở nướu", parts.length ? parts.join(", ") : "Có"]);
-  } else if (s.gummy === "Không") front.push(["Cười hở nướu", "Không"]);
+    front.push(["Cười hở lợi", parts.length ? parts.join(", ") : "Có"]);
+  } else if (s.gummy === "Không") front.push(["Cười hở lợi", "Không"]);
   if (has(s.uliplen)) front.push(["Chiều dài môi trên", mm(s.uliplen)]);
   if (has(s.incshow)) front.push(["Mức lộ răng cửa trên khi nghỉ", mm(s.incshow)]);
   if (has(s.extraoral_notes)) front.push(["Ghi chú", s.extraoral_notes.trim()]);
@@ -35253,7 +35250,7 @@ function buildModel(s) {
   // Mô mềm
   B.push({ t: "h", text: "Mô mềm trong miệng" });
   kv("Vệ sinh răng miệng", s.oh);
-  kv("Nướu", s.gingiva);
+  kv("Lợi", s.gingiva);
   notes("soft_notes"); flush();
 
   // X-quang
@@ -35504,7 +35501,7 @@ const PT_PROBLEMS = [
   [/Xương hàm trên nhô/, "Hàm trên nhô ra trước", "The upper jaw is positioned forward"],
   [/Góc cao|Tăng chiều cao tầng mặt dưới|Thừa chiều dọc hàm trên/i, "Tầng mặt dưới dài", "The lower part of the face is long"],
   [/không cân xứng/i, "Mặt không cân xứng hai bên", "The face is not symmetrical"],
-  [/Cười hở nướu/, "Hở nhiều nướu khi cười", "Too much gum shows when smiling"],
+  [/Cười hở lợi/, "Hở nhiều lợi khi cười", "Too much gum shows when smiling"],
   [/khép kín/, "Hai môi khó khép lại ở trạng thái nghỉ", "The lips do not close easily at rest"],
   [/Thiếu răng bẩm sinh/, "Một số răng không hình thành", "Some teeth did not develop"],
   [/mọc ngầm/, "Có răng mọc ngầm chưa trồi lên", "Some teeth are buried and have not come through"],
@@ -35527,7 +35524,7 @@ function buildPatientModel(s, lang) {
   PT_PROBLEMS.forEach(([re, v, e]) => { if (all.some(t => re.test(t))) { const val = vi ? v : e; if (!found.includes(val)) found.push(val); } });
   if (found.length) { B.push(r({ t: "h", text: L.found })); B.push(r({ t: "ul", items: found })); }
   const plan = [], T = (v, e) => plan.push(vi ? v : e);
-  if (has(s.phase1)) T("Chuẩn bị răng và nướu trước (làm sạch và trám các răng cần thiết)", "Preparing the teeth and gums first (cleaning and any fillings needed)");
+  if (has(s.phase1)) T("Chuẩn bị răng và lợi trước (làm sạch và trám các răng cần thiết)", "Preparing the teeth and gums first (cleaning and any fillings needed)");
   if (isSurg(s)) {
     if (isPreSurg(s)) T("Gắn khí cụ chỉnh nha trước phẫu thuật để sắp thẳng răng" + (s.ps_ext === "Có nhổ răng" ? ", có nhổ một số răng để tạo khoảng" : ""),
       "Braces before surgery to line up the teeth" + (s.ps_ext === "Có nhổ răng" ? ", with removal of some teeth to make space" : ""));
@@ -36377,7 +36374,6 @@ async function buildPptx(modelIn) {
   ts.addText(deckTitle, Object.assign({ x: MX, y: 1.6, w: CW, h: 1.6, fontFace: rtlDoc ? "Arial" : "Arial", fontSize: 40, bold: true, color: "FFFFFF", valign: "bottom", fit: "shrink" }, rtlDoc ? { align: "right", rtlMode: true, lang: "ar-EG" } : {}));
   const who = [has(state.name) ? state.name.trim() : "", has(state.age) ? String(state.age).trim() + " tuổi" : "", state.gender || "", state.date ? fmtDate(state.date) : ""].filter(Boolean).join("   ·   ");
   ts.addText(who || " ", Object.assign({ x: MX, y: 3.4, w: CW, h: 0.6, fontFace: FONT, fontSize: 20, color: "D7E6F3" }, rtlDoc ? { align: "right", rtlMode: true } : {}));
-  if (has(state.referrer)) ts.addText("Bác sĩ giới thiệu: " + state.referrer.trim(), Object.assign({ x: MX, y: 3.95, w: CW, h: 0.45, fontFace: FONT, fontSize: 14, color: "B9CFE3" }, rtlDoc ? { align: "right", rtlMode: true } : {}));
   ts.addText([
     { text: DOCTOR.name, options: { bold: true, fontSize: 20, color: "FFFFFF", breakLine: true } },
     { text: DOCTOR.quals, options: { fontSize: 13, color: "9FD3D4", breakLine: true } },
@@ -36828,7 +36824,7 @@ $("#case-open").addEventListener("change", e => {
 });
 
 /* ---- Templates ---- */
-const KEEP = ["name", "age", "gender", "date", "referrer", "_id"];
+const KEEP = ["name", "age", "gender", "date", "_id"];
 const TEMPLATES = [
   { name: "Ca ví dụ", desc: "Một ca phẫu thuật hai hàm đã hoàn chỉnh, dùng để xem cách phần mềm hoạt động.", example: true },
   { name: "Class III – phẫu thuật hai hàm", desc: "Mặt nhìn ngang lõm, cắn chìa ngược, giải bù trừ tiền phẫu, Le Fort I + BSSO đẩy lùi.", state: {
@@ -36905,7 +36901,7 @@ $("#btn-templates").addEventListener("click", () => {
     });
     return el("div", { class: "prow" }, [el("div", { class: "pinfo" }, [el("strong", { text: tp.name }), el("span", { class: "hint", text: tp.desc })]), el("div", { class: "pactions" }, [b])]);
   }));
-  closeIt = openModal("Mẫu ca lâm sàng", [el("p", { class: "hint", text: "Mẫu ca sẽ điền sẵn các lựa chọn thường dùng cho loại ca đó. Họ tên, tuổi, giới tính, ngày và bác sĩ giới thiệu vẫn được giữ nguyên; bạn có thể hoàn tác." }), list], [{ label: "Đóng" }], { wide: true });
+  closeIt = openModal("Mẫu ca lâm sàng", [el("p", { class: "hint", text: "Mẫu ca sẽ điền sẵn các lựa chọn thường dùng cho loại ca đó. Họ tên, tuổi, giới tính và ngày vẫn được giữ nguyên; bạn có thể hoàn tác." }), list], [{ label: "Đóng" }], { wide: true });
 });
 
 /* ---- New report ---- */
@@ -36946,6 +36942,7 @@ $("#vs-preview").addEventListener("click", () => setView("preview"));
 
 /* ---------------- Updating older drafts and files ---------------- */
 function migrate() {
+{ const fx = v => typeof v === "string" ? v.replace(/n\u01b0\u1edbu/g, "l\u1ee3i").replace(/N\u01b0\u1edbu/g, "L\u1ee3i") : Array.isArray(v) ? v.map(fx) : v; for (const k in state) state[k] = fx(state[k]); } // đổi "nướu" -> "lợi" trong hồ sơ cũ
 { const old = [].concat(state.maxext || [], state.extpattern || []); if (old.length && !state.ext) { const m = { "Upper right and left 4s": ["UR4","UL4"], "Upper right and left 5s": ["UR5","UL5"], "Lower right and left 4s": ["LR4","LL4"], "Lower right and left 5s": ["LR5","LL5"], "Upper 4s": ["UR4","UL4"], "Lower 4s": ["LR4","LL4"], "Upper 5s": ["UR5","UL5"], "Lower 5s": ["LR5","LL5"], "Upper 4s and lower 5s": ["UR4","UL4","LR5","LL5"], "Third molars": ["UR8","UL8","LR8","LL8"] }; state.ext = [...new Set(old.flatMap(x => m[x] || []))]; } delete state.maxext; delete state.extpattern; }
 if (Array.isArray(state.opg)) state.opg = state.opg.filter(x => x !== "Missing teeth (see notes)");
 if (Array.isArray(state.opg) && state.opg.includes("Impacted third molars")) { state.opg = state.opg.filter(x => x !== "Impacted third molars"); state.impaction = "Có"; }
