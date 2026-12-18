@@ -1,6 +1,6 @@
 {
-  "name": "OrthoLab – Trình Soạn Bệnh Án Chỉnh Nha",
-  "short_name": "OrthoLab",
+  "name": "Ortho record – Trình Soạn Bệnh Án Chỉnh Nha",
+  "short_name": "Ortho record",
   "description": "Chọn dấu hiệu lâm sàng, nhập số đo, tải về bệnh án chỉnh nha (Word, PDF, PowerPoint).",
   "lang": "vi",
   "id": "./",

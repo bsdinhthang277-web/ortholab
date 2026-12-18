@@ -1,4 +1,4 @@
-// OrthoLab service worker: cho phép cài đặt và dùng khi mất mạng.
+// Ortho record service worker: cho phép cài đặt và dùng khi mất mạng.
 // Trang chính: lấy bản mới từ mạng trước, mất mạng thì dùng bản đã lưu.
 const CACHE = "ortholab-v1";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];

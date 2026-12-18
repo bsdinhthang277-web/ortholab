@@ -1,4 +1,4 @@
-# OrthoLab
+# Ortho record
 
 Trình soạn bệnh án chỉnh nha (một file `index.html`, chạy hoàn toàn trên trình duyệt).
 
