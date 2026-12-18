@@ -33836,6 +33836,17 @@ const CANPOS = ["Mọc cao", "Nghiêng gần", "Nghiêng xa", "Mọc về phía 
 const MISS_PLAN = ["Mở khoảng", "Đóng khoảng"];
 const IMP_PLAN = ["Bộc lộ và sắp thẳng", "Nhổ răng", "Giữ lại và theo dõi"];
 const SEGMENTS = ["UR6", "UR3", "Răng cửa", "UL3", "UL6"];
+const ORTHO_STEPS = [
+  "Sắp thẳng và làm phẳng cung răng (leveling & alignment)",
+  "Điều chỉnh độ cắn phủ (mở khớp cắn sâu / đóng khớp cắn hở)",
+  "Điều chỉnh độ cắn chìa và tương quan răng nanh, răng hàm",
+  "Đóng khoảng / kéo lùi khối răng trước",
+  "Điều chỉnh đường giữa",
+  "Điều chỉnh cắn chéo / nong rộng cung răng",
+  "Hoàn thiện và tinh chỉnh khớp cắn (finishing & detailing)" ];
+const ARCHWIRES = ["NiTi 0.014", "NiTi 0.016", "NiTi 0.016×0.022", "NiTi 0.019×0.025", "SS 0.016×0.022", "SS 0.019×0.025", "TMA 0.019×0.025"];
+const ELASTICS = ["Chun Class II", "Chun Class III", "Chun dọc (box) vùng răng trước", "Chun chéo (cross elastics)", "Chun tam giác / settling khi hoàn thiện"];
+const hasAppr = s => !!s.approach;
 const AXES = [
   { k: "ap", label: "Trước – sau (AP)", dirs: ["Ra trước", "Ra sau"] },
   { k: "tr", label: "Ngang", dirs: ["Sang trái", "Sang phải"] },
@@ -34153,6 +34164,11 @@ const SCHEMA = [
     { t: "multi", id: "adjuncts", label: "Biện pháp hỗ trợ", when: mechHere, opts: [
       ...ADJUNCTS ] },
     { t: "notes", id: "camo_notes", label: "Ghi chú cơ học điều trị", placeholder: "Ghi chú tự do về cơ học cho ca này (không bắt buộc)", when: mechHere },
+    { t: "sub", label: "Các bước điều trị chỉnh nha", when: hasAppr },
+    { t: "multi", id: "ortho_steps", label: "Các bước", hint: "để trống để phần mềm tự gợi ý theo danh sách vấn đề", when: hasAppr, opts: ORTHO_STEPS },
+    { t: "multi", id: "archwires", label: "Trình tự dây cung dự kiến", hint: "theo thứ tự bấm chọn", when: hasAppr, opts: ARCHWIRES },
+    { t: "multi", id: "elastics", label: "Chun liên hàm", when: hasAppr, opts: ELASTICS },
+    { t: "single", id: "visit", label: "Lịch tái khám", when: hasAppr, opts: ["Mỗi 4 tuần", "Mỗi 6 tuần", "Mỗi 8 tuần"] },
     { t: "sub", label: "Phẫu thuật hàm trên", when: isSurg },
     { t: "single", id: "maxsurg", label: "Kỹ thuật", when: isSurg, opts: [
       "Không", "Le Fort I (1 mảnh)", "Le Fort I (2 mảnh)", "Le Fort I (3 mảnh)", "SARPE" ] },
@@ -35424,6 +35440,16 @@ function buildModel(s) {
 
   // Các giai đoạn
   if (has(s.approach) || has(s.phase1)) B.push({ t: "sub", text: "Kế hoạch điều trị đề xuất" });
+  if (has(s.approach)) {
+    const ov = [["Hướng điều trị", s.approach]];
+    if (isGrowth(s) && has(s.growthapp)) ov.push(["Khí cụ tăng trưởng", s.growthapp]);
+    if (has(s.appliance)) ov.push(["Khí cụ chỉnh nha", s.appliance]);
+    const anc0 = anchorText(s); if (anc0) ov.push(["Neo chặn", cap(anc0)]);
+    if (has(s.visit)) ov.push(["Lịch tái khám", s.visit]);
+    if (has(s.duration)) ov.push(["Thời gian điều trị dự kiến", String(s.duration).trim() + " tháng"]);
+    if (has(s.retention)) ov.push(["Duy trì", joinList(s.retention.map((x, i) => i ? lc(x) : x))]);
+    B.push({ t: "table", kind: "plan", head: ["Hạng mục", "Kế hoạch"], rows: ov, firstColHead: true });
+  }
   let ph = 1;
   if (has(s.phase1) || has(s.phase1_notes)) {
     B.push({ t: "phase", text: "Giai đoạn " + ph++ + " – Chuẩn bị răng miệng" });
@@ -35433,8 +35459,8 @@ function buildModel(s) {
   if (isSurg(s)) {
     if (s.presurg && /^Chỉnh nha tiền phẫu/.test(s.presurg)) {
       B.push({ t: "phase", text: "Giai đoạn " + ph++ + " – Chỉnh nha tiền phẫu" });
-      B.push({ t: "ul", items: ["Giải bù trừ và sắp thẳng cả hai cung răng để chuẩn bị phẫu thuật"]
-        .concat(s.ps_ext === "Có nhổ răng" ? [["Nhổ các răng", has(s.ext) ? cap(teethText(s.ext)) : "Sẽ xác định sau"]] : s.ps_ext === "Không nhổ răng" ? [["Nhổ răng", "Không nhổ răng"]] : [], mechItems(s, false)) });
+      B.push({ t: "ul", items: [["Mục tiêu", "Giải bù trừ răng và sắp thẳng hai cung răng, phối hợp cung răng trên – dưới để chuẩn bị phẫu thuật"]]
+        .concat(s.ps_ext === "Có nhổ răng" ? [["Nhổ các răng", has(s.ext) ? cap(teethText(s.ext)) : "Sẽ xác định sau"]] : s.ps_ext === "Không nhổ răng" ? [["Nhổ răng", "Không nhổ răng"]] : [], orthoItems(s).filter(([k, v]) => !/Hoàn thiện/.test(v)), mechItems(s, false, true)) });
     } else if (s.presurg) {
       B.push({ t: "lead", label: "Trình tự chỉnh nha: ", text: "Phẫu thuật trước (surgery-first), không chỉnh nha tiền phẫu." });
     }
@@ -35442,6 +35468,7 @@ function buildModel(s) {
     const maxOn = s.maxsurg && s.maxsurg !== "Không", manOn = s.mansurg && s.mansurg !== "Không";
     const kind = maxOn && manOn ? "Phẫu thuật chỉnh hình hai hàm" : "Phẫu thuật chỉnh hình xương";
     B.push({ t: "phase", text: "Giai đoạn " + ph++ + " – " + kind });
+    const sDet = B.length;
     const sExt = surgExtOn(s) && !isPreSurg(s) ? (s.ext || []) : []; // răng nhổ trong giai đoạn tiền phẫu được liệt kê ở giai đoạn đó
     const upExt = maxOn ? sExt.filter(c => c[0] === "U") : [];
     const otherExt = sExt.filter(c => !upExt.includes(c));
@@ -35507,13 +35534,32 @@ function buildModel(s) {
     }
     if (has(s.surg_notes)) B.push({ t: "lead", label: "Ghi chú phẫu thuật: ", text: s.surg_notes.trim() });
     tag(s0, "surg");
+    // Bệnh án chỉnh nha: phần phẫu thuật chỉ tóm tắt; chi tiết đầy đủ nằm trong Phiếu gửi phẫu thuật viên
+    B.surgDetail = B.slice(s0);
+    const det = B.splice(sDet);
+    const brief = [];
+    if (maxOn) {
+      const inc = AXES.map(a => { const d = s["mv_Răng cửa_" + a.k + "_d"], v = s["mv_Răng cửa_" + a.k]; return d && has(v) ? lc(d) + " " + mm(v) : ""; }).filter(Boolean);
+      brief.push(["Hàm trên", (s.maxsurg === "SARPE" ? "SARPE" : s.maxsurg) + (upExt.length ? ", kèm nhổ " + teethText(upExt) : "") + (inc.length ? "; răng cửa " + inc.join(", ") : "")]);
+    }
+    if (otherExt.length) brief.push([maxOn ? "Nhổ răng bổ sung" : "Nhổ răng", cap(teethText(otherExt))]);
+    if (manOn) {
+      const type = s.mansurg.replace("BSSO ", "");
+      const amt = isAsym(s) && (has(s.man_r) || has(s.man_l)) ? " không đối xứng (phải " + (has(s.man_r) ? mm(s.man_r) : "–") + ", trái " + (has(s.man_l) ? mm(s.man_l) : "–") + ")" : (has(s.man_r) || has(s.man_l)) ? " " + mm(s.man_r || s.man_l) : "";
+      brief.push(["Hàm dưới", "BSSO " + type + amt]);
+    }
+    const gen = det.find(b => b.label === "Tạo hình cằm (genioplasty): ");
+    if (gen) brief.push(["Tạo hình cằm", gen.text.replace(/\.$/, "")]);
+    if ((s.maxrot && s.maxrot !== "Không") || (s.manrot && s.manrot !== "Không") || s.manroll === "Có") brief.push(["Xoay / nghiêng mặt phẳng", "Có – xem phiếu gửi phẫu thuật viên"]);
+    brief.push(["Chi tiết", "Hướng và mức di chuyển xương xem trong Phiếu gửi phẫu thuật viên"]);
+    B.push({ t: "ul", items: brief });
     B.push({ t: "phase", text: "Giai đoạn " + ph++ + " – Chỉnh nha hậu phẫu" });
-    const postItems = ["Bắt đầu chỉnh nha để hoàn thiện và tinh chỉnh khớp cắn"];
+    const postItems = [["Mục tiêu", "Hoàn thiện và tinh chỉnh khớp cắn, ổn định kết quả sau phẫu thuật"]];
     if (isSurgFirst(s)) {
       if (s.sf_ext === "Không nhổ răng") postItems.push(["Nhổ răng", "Không nhổ răng"]);
       else if (s.sf_ext === "Có nhổ răng") postItems.push(["Nhổ răng", "Đã nhổ trong lúc phẫu thuật (xem phần trên)"]);
-      postItems.push(...mechItems(s, false));
-    }
+      postItems.push(...orthoItems(s), ...mechItems(s, false, true));
+    } else postItems.push(...orthoItems(s).filter(([k, v]) => /Hoàn thiện|cắn phủ|đường giữa/.test(v)).map(([k, v], i) => ["Bước " + (i + 1), v]));
     if (has(s.postsurg_notes)) postItems.push(s.postsurg_notes.trim());
     B.push({ t: "ul", items: postItems });
   } else if (isNonSurg(s)) {
@@ -35521,14 +35567,15 @@ function buildModel(s) {
       B.push({ t: "phase", text: "Giai đoạn " + ph++ + " – Điều chỉnh tăng trưởng" });
       B.push({ t: "ul", items: [has(s.growthapp) ? s.growthapp : "Khí cụ chức năng / chỉnh hình xương"] });
     }
-    B.push({ t: "phase", text: "Giai đoạn " + ph++ + " – " + (isGrowth(s) ? "Chỉnh nha toàn diện" : s.approach) });
+    B.push({ t: "phase", text: "Giai đoạn " + ph++ + " – Chỉnh nha toàn diện" + (isGrowth(s) ? "" : " (" + lc(s.approach) + ")") });
     const it = [];
-    it.push(...mechItems(s, isExtr(s)));
-    it.push("Hoàn thiện và tinh chỉnh");
+    if (isExtr(s) && has(s.ext)) it.push(["Nhổ răng", cap(teethText(s.ext))]);
+    it.push(...orthoItems(s));
+    it.push(...mechItems(s, false, true));
     B.push({ t: "ul", items: it });
   }
   if (has(s.retention)) { B.push({ t: "phase", text: "Giai đoạn " + ph++ + " – Duy trì" }); B.push({ t: "ul", items: s.retention }); }
-  kv("Thời gian điều trị dự kiến", has(s.duration) ? String(s.duration).trim() + " tháng" : "");
+  if (!has(s.approach)) kv("Thời gian điều trị dự kiến", has(s.duration) ? String(s.duration).trim() + " tháng" : "");
   notes("tx_notes"); flush();
 
   // Lưu ý
@@ -35566,7 +35613,7 @@ function buildSurgeonModel(s) {
   if (P.soft.length) B.push({ t: "lead", label: "Mô mềm: ", text: joinList(mergeLips(P.soft).map((x, i) => i ? lcm(x) : x)) + "." });
   full.filter(b => b.tag === "ceph").forEach(b => B.push(b));
   B.push({ t: "h", text: "Kế hoạch phẫu thuật" });
-  full.filter(b => b.tag === "surg").forEach(b => B.push(b.t === "phase" ? Object.assign({}, b, { text: b.text.replace(/^Giai đoạn \d+ – /, "") }) : b));
+  (full.surgDetail || full.filter(b => b.tag === "surg")).forEach(b => B.push(b.t === "phase" ? Object.assign({}, b, { text: b.text.replace(/^Giai đoạn \d+ – /, "") }) : b));
   const after = full.filter(b => b.tag === "after");
   after.forEach(b => B.push(b));
   B.push({ t: "sign" });
@@ -35673,17 +35720,36 @@ function teethText(arr, plainDec) {
   // Dùng ký hiệu răng quốc tế (UR/UL/LR/LL + số, răng sữa A–E) – giữ nguyên gốc, không dịch
   return joinList(sortTeeth(arr || []));
 }
-function mechItems(s, withExt) {
+function mechItems(s, withExt, inOverview) {
   const it = [];
-  if (has(s.appliance)) it.push(["Khí cụ", s.appliance]);
+  if (has(s.appliance) && !inOverview) it.push(["Khí cụ", s.appliance]);
   if (withExt && has(s.ext)) it.push(["Nhổ răng", cap(teethText(s.ext))]);
   const anc = anchorText(s);
-  if (anc) it.push(["Neo chặn", anc]);
+  if (anc && !inOverview) it.push(["Neo chặn", anc]);
   if (has(s.adjuncts)) it.push(["Biện pháp hỗ trợ", joinList(s.adjuncts.map((x, i) => i ? lc(x) : x))]);
   if (has(s.camo_notes)) it.push(["Ghi chú", s.camo_notes.trim()]);
   return it;
 }
 
+// Các bước chỉnh nha: lấy theo lựa chọn, nếu trống thì gợi ý từ danh sách vấn đề
+function orthoSteps(s) {
+  if (has(s.ortho_steps)) return ORTHO_STEPS.filter(x => s.ortho_steps.includes(x));
+  const P = problemLists(s), all = P.skel.concat(P.dent, P.soft).join(" | ");
+  const st = [ORTHO_STEPS[0]];
+  if (/Cắn sâu|Cắn hở|Spee/i.test(all)) st.push(ORTHO_STEPS[1]);
+  if (/cắn chìa|Tương quan R|Class II|Class III|răng cửa.*(nhô|ngả)|nhô hai hàm/i.test(all)) st.push(ORTHO_STEPS[2]);
+  if ((has(s.ext) && (isExtr(s) || surgExtOn(s))) || /Thưa/i.test(all)) st.push(ORTHO_STEPS[3]);
+  if (/đường giữa/i.test(all)) st.push(ORTHO_STEPS[4]);
+  if (/Cắn chéo|lưỡi kéo|Thiếu chiều ngang/i.test(all)) st.push(ORTHO_STEPS[5]);
+  st.push(ORTHO_STEPS[6]);
+  return st;
+}
+function orthoItems(s) {
+  const it = orthoSteps(s).map((x, i) => ["Bước " + (i + 1), x]);
+  if (has(s.archwires)) it.push(["Dây cung", s.archwires.join(" → ")]);
+  if (has(s.elastics)) it.push(["Chun liên hàm", joinList(s.elastics.map((x, i) => i ? lc(x) : x))]);
+  return it;
+}
 // Chia vấn đề / mục tiêu theo 3 chiều không gian: trước–sau (ap), đứng (v), ngang (t); không thuộc chiều nào -> khác (o)
 const DIM_NAMES = { ap: "Chiều trước–sau", v: "Chiều đứng", t: "Chiều ngang", o: "Khác" };
 function dimsOf(text) {
