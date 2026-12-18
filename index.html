@@ -33756,6 +33756,7 @@ details.dd > summary, details.sec details.dd > summary { border-radius: 999px; b
 
 .appfoot { color: var(--muted); }
 
+table.grid tr.rkgroup th { background: color-mix(in srgb, var(--cc, #c77700) 16%, white); color: var(--cc, #c77700); text-transform: uppercase; letter-spacing: .06em; font-size: 11.5px; }
 @media (max-width: 1050px) {
   .topbar .cover { height: 120px; }
   .previewcol .sticky { position: static; max-height: none; }
@@ -33858,6 +33859,39 @@ const CEPH = [
   { k: "ule", label: "Môi trên – đường E", unit: "mm", norm: -4, sd: 2, hi: "Môi trên nhô", lo: "Môi trên lùi", n: "Bình thường – vị trí môi trên" },
   { k: "lle", label: "Môi dưới – đường E", unit: "mm", norm: -2, sd: 2, hi: "Môi dưới nhô", lo: "Môi dưới lùi", n: "Bình thường – vị trí môi dưới" }
 ];
+// Phân tích Ricketts: chỉ số + giá trị chuẩn theo bảng AudaxCeph (Ricketts.PDF); diễn giải theo tài liệu "Chỉ số Ricketts chung".
+const RICK_GROUPS = ["Chiều trước sau", "Chiều đứng", "Đường thẩm mỹ E-line", "Răng", "Mặt phẳng cắn (OP)", "Khác"];
+const RICK = [
+  { g: 0, k: "rk_cd", label: "Cranial deflection", unit: "°", norm: 27, sd: 3, hi: "Nền sọ cong hơn", lo: "Nền sọ phẳng hơn – hàm dưới có xu hướng nhô ra trước", n: "Bình thường – hình dạng nền sọ" },
+  { g: 0, k: "rk_anb", label: "ANB", unit: "°", norm: 2, sd: 2, hi: "Xương hạng II (Skeletal Class II)", lo: "Xương hạng III (Skeletal Class III)", n: "Bình thường – xương hạng I" },
+  { g: 0, k: "rk_sna", label: "SNA", unit: "°", norm: 82, sd: 2, hi: "Hàm trên nhô (maxillary prognathism)", lo: "Hàm trên lùi (maxillary retrognathism)", n: "Bình thường – vị trí hàm trên" },
+  { g: 0, k: "rk_snb", label: "SNB", unit: "°", norm: 80, sd: 2, hi: "Hàm dưới nhô (mandibular prognathism)", lo: "Hàm dưới lùi (mandibular retrognathism)", n: "Bình thường – vị trí hàm dưới" },
+  { g: 0, k: "rk_apdi", label: "APDI", unit: "°", norm: 81, sd: 4.4, hi: "Loạn sản trước–sau hạng III (Kim)", lo: "Loạn sản trước–sau hạng II (Kim)", n: "Bình thường – hạng I (Kim)" },
+  { g: 0, k: "rk_faa", label: "FAA (trục mặt)", unit: "°", norm: 90, sd: 3, hi: "Hướng tăng trưởng ra trước–lên trên", lo: "Hướng tăng trưởng xuống dưới–ra sau", n: "Bình thường – hướng tăng trưởng hàm dưới" },
+  { g: 1, k: "rk_tfh", label: "TFH", unit: "°", norm: 60, sd: 3, hi: "Chiều cao mặt tổng dài – xu hướng hyperdivergent", lo: "Chiều cao mặt tổng ngắn – xu hướng hypodivergent", n: "Bình thường – chiều cao mặt tổng" },
+  { g: 1, k: "rk_fma", label: "FMA", unit: "°", norm: 26, sd: 3, hi: "Góc cao – hyperdivergent (dolichofacial)", lo: "Góc thấp – hypodivergent (brachyfacial)", n: "Bình thường – góc mặt phẳng hàm dưới" },
+  { g: 1, k: "rk_lfh", label: "LFH", unit: "°", norm: 49, sd: 4, hi: "Tầng mặt dưới dài", lo: "Tầng mặt dưới ngắn", n: "Bình thường – chiều cao tầng mặt dưới" },
+  { g: 1, k: "rk_ma", label: "MA (cung hàm dưới)", unit: "°", norm: 39.7, sd: 5.2, hi: "Xu hướng tăng trưởng ngang (brachyfacial)", lo: "Xu hướng tăng trưởng dọc", n: "Bình thường – hình dạng hàm dưới cân đối" },
+  { g: 1, k: "rk_pfh", label: "PFH", unit: "mm", norm: 64.5, sd: 5.2, hi: "Chiều cao mặt sau lớn – xu hướng tăng trưởng ngang", lo: "Chiều cao mặt sau ngắn (nhánh đứng ngắn) – xu hướng tăng trưởng đi xuống", n: "Bình thường – chiều cao mặt sau" },
+  { g: 1, k: "rk_ft", label: "FT (facial taper)", unit: "°", norm: 68, sd: 3, hi: "", lo: "Khuôn mặt thu hẹp ở phần dưới", n: "Bình thường – facial taper" },
+  { g: 1, k: "rk_ufh", label: "UFH", unit: "°", norm: 62.5, sd: 2.9, hi: "Tầng mặt trên dài", lo: "Tầng mặt trên ngắn", n: "Bình thường – chiều cao tầng mặt trên" },
+  { g: 1, k: "rk_odi", label: "ODI", unit: "°", norm: 72, sd: 5.3, hi: "Xu hướng cắn sâu (deep bite)", lo: "Xu hướng cắn hở (open bite)", n: "Bình thường – chiều sâu cắn khớp" },
+  { g: 1, k: "rk_ppmp", label: "PP-MP", unit: "°", norm: 24.6, sd: 3.9, hi: "Hai mặt phẳng phân kỳ – xu hướng cắn hở", lo: "Hai mặt phẳng hội tụ – xu hướng cắn sâu", n: "Bình thường – góc khẩu cái–hàm dưới" },
+  { g: 2, k: "rk_ls", label: "Ls/E-line", unit: "mm", norm: 3.2, sd: 0, hi: "Môi trên nhô trước so với đường E", lo: "Môi trên lùi sau so với đường E", n: "Bình thường – vị trí môi trên" },
+  { g: 2, k: "rk_li", label: "Li'/E-line", unit: "mm", norm: -2, sd: 0, hi: "Môi dưới nhô trước so với đường E", lo: "Môi dưới lùi sau so với đường E", n: "Bình thường – vị trí môi dưới" },
+  { g: 3, k: "rk_u6", label: "U6-PTV", unit: "mm", norm: 12, sd: 3, hi: "Răng 6 trên nằm ra trước so với vị trí lý tưởng", lo: "Răng 6 trên nằm lùi sau so với vị trí lý tưởng", n: "Bình thường – vị trí răng 6 trên" },
+  { g: 3, k: "rk_l6", label: "L6-PTV", unit: "mm", norm: 15, sd: 3, hi: "Răng 6 dưới nằm ra trước so với vị trí lý tưởng", lo: "Răng 6 dưới nằm lùi sau so với vị trí lý tưởng", n: "Bình thường – vị trí răng 6 dưới" },
+  { g: 3, k: "rk_ii", label: "Góc giữa hai răng cửa", unit: "°", norm: 126, sd: 10, hi: "Răng cửa hai hàm dựng thẳng hoặc nghiêng vào trong", lo: "Răng cửa hai hàm nghiêng ra ngoài (protrusion)", n: "Bình thường – góc giữa hai răng cửa" },
+  { g: 3, k: "rk_l1apo", label: "L1–A-Po (nhô)", unit: "mm", norm: 1, sd: 2.5, hi: "Răng cửa dưới nhô ra trước đường A-Po", lo: "Răng cửa dưới lùi sau đường A-Po", n: "Bình thường – vị trí răng cửa dưới" },
+  { g: 3, k: "rk_l1ext", label: "L1/Extrusion", unit: "mm", norm: 1.3, sd: 1.2, hi: "", lo: "", n: "Bình thường – độ mọc răng cửa dưới" },
+  { g: 3, k: "rk_l1apoa", label: "L1/A-Po angle", unit: "°", norm: 22, sd: 0, hi: "Răng cửa dưới nghiêng ra ngoài so với đường A-Po", lo: "", n: "Bình thường – độ nghiêng răng cửa dưới" },
+  { g: 3, k: "rk_l1ml", label: "-1/ML'", unit: "°", norm: 90, sd: 5, hi: "Răng cửa dưới nghiêng ra ngoài (proclination)", lo: "Răng cửa dưới thẳng đứng hoặc nghiêng vào trong", n: "Bình thường – độ nghiêng răng cửa dưới" },
+  { g: 4, k: "rk_opmp", label: "OP-MP", unit: "°", norm: 13.2, sd: 3.7, hi: "Mặt phẳng cắn dốc so với nền hàm dưới", lo: "Mặt phẳng cắn nằm ngang so với nền hàm dưới", n: "Bình thường – mặt phẳng cắn so với hàm dưới" },
+  { g: 4, k: "rk_mxoc", label: "MxOcP/TVL", unit: "°", norm: 90, sd: 0, hi: "Mặt phẳng cắn hàm trên nghiêng dốc so với TVL", lo: "", n: "Bình thường – mặt phẳng cắn hàm trên" },
+  { g: 4, k: "rk_opfh", label: "OP-FH", unit: "°", norm: 7, sd: 2, hi: "Mặt phẳng cắn dốc hơn bình thường so với FH", lo: "", n: "Bình thường – mặt phẳng cắn so với FH" },
+  { g: 5, k: "rk_bjork", label: "Bjork (constructed)", unit: "°", norm: 396, sd: 6, hi: "Tăng trưởng ra sau–xuống dưới (chiều dọc, bất lợi)", lo: "Tăng trưởng ra trước (chiều ngang, thuận lợi)", n: "Bình thường – hướng tăng trưởng cân bằng" }
+];
+const ALLCEPH = CEPH.concat(RICK);
 
 const isSurg = s => s.approach === "Phẫu thuật chỉnh hình xương (orthognathic)";
 const isExtr = s => s.approach === "Che giấu (camouflage) có nhổ răng";
@@ -34017,6 +34051,8 @@ const SCHEMA = [
   { id: "radio", title: "Khám X-quang", fields: [
     { t: "sub", label: "Phân tích phim sọ mặt (cephalometric)" },
     { t: "ceph" },
+    { t: "sub", label: "Phân tích Ricketts" },
+    { t: "rick" },
     { t: "single", id: "cvm", label: "Độ trưởng thành đốt sống cổ (CVM)", hint: "dùng cho gợi ý tăng trưởng trong kế hoạch điều trị", opts: ["CS1", "CS2", "CS3", "CS4", "CS5", "CS6"] },
     { t: "sub", label: "Phim toàn cảnh (panorama)" },
     { t: "multi", id: "opg", label: "Ghi nhận", opts: [
@@ -34284,7 +34320,7 @@ const images = {}; // slot key -> {dataUrl, buf, type, w, h}
 let isExample = false;
 
 function loadNorms() {
-  CEPH.forEach(c => { norms[c.k] = { norm: c.norm, sd: c.sd }; });
+  ALLCEPH.forEach(c => { norms[c.k] = { norm: c.norm, sd: c.sd }; });
   const raw = store.get(LS_NORMS);
   if (raw) { try { Object.assign(norms, JSON.parse(raw)); } catch (e) {} }
 }
@@ -34334,6 +34370,7 @@ function collectIds(fields, out) {
     else if (f.id) out.push(f.id);
     else if (f.t === "movement") SEGMENTS.forEach(s => AXES.forEach(a => out.push("mv_" + s + "_" + a.k)));
     else if (f.t === "ceph") CEPH.forEach(c => out.push("ceph_" + c.k));
+    else if (f.t === "rick") RICK.forEach(c => out.push("ceph_" + c.k));
     else if (f.t === "anchor4") QUADS.forEach(([q]) => out.push("anc_" + q));
   });
   return out;
@@ -34402,6 +34439,7 @@ function renderField(f) {
     }
     case "movement": node = renderMovement(); break;
     case "ceph": node = renderCeph(); break;
+    case "rick": node = renderRick(); break;
     case "images": node = renderImages(f.group); break;
     case "teeth": node = renderTeeth(f); break;
     case "anchor4": node = renderAnchor4(); break;
@@ -34766,7 +34804,7 @@ function interp(k, v) {
   const n = parseFloat(v);
   if (!isFinite(n)) return null;
   const { norm, sd } = norms[k];
-  const c = CEPH.find(x => x.k === k) || {};
+  const c = ALLCEPH.find(x => x.k === k) || {};
   if (n > norm + sd) return { cls: "hi", text: "Tăng", meaning: c.hi || "" };
   if (n < norm - sd) return { cls: "lo", text: "Giảm", meaning: c.lo || "" };
   return { cls: "n", text: "Bình thường", meaning: c.n || "" };
@@ -34831,6 +34869,47 @@ function renderCeph() {
       el("td", { text: c.label + " (" + c.unit + ")" }),
       el("td", null, [val]), el("td", null, [nIn]), el("td", null, [sIn]), el("td", null, [out])
     ]));
+  });
+  t.appendChild(tb); tw.appendChild(t); wrap.appendChild(tw);
+  return wrap;
+}
+
+function renderRick() {
+  const wrap = el("div", { class: "field" });
+  wrap.appendChild(el("span", { class: "lbl" }, ["Số đo Ricketts ", el("span", { class: "hint", text: "· có thể sửa giá trị chuẩn, phần mềm sẽ ghi nhớ" })]));
+  const reset = el("button", { type: "button", class: "btn small", text: "Khôi phục chuẩn Ricketts" });
+  reset.addEventListener("click", () => {
+    RICK.forEach(c => { norms[c.k] = { norm: c.norm, sd: c.sd }; if (normInputs[c.k]) { normInputs[c.k].nIn.value = String(c.norm); normInputs[c.k].sIn.value = String(c.sd); } });
+    store.set(LS_NORMS, JSON.stringify(norms)); changed(true); say("Đã khôi phục giá trị chuẩn Ricketts.", "ok");
+  });
+  wrap.appendChild(el("div", { class: "presetbar" }, [reset]));
+  const tw = el("div", { class: "tablewrap" });
+  const t = el("table", { class: "grid" });
+  t.appendChild(el("thead", null, [el("tr", null, ["Chỉ số", "Giá trị", "Chuẩn", "± SD", "Diễn giải"].map(h => el("th", { text: h })))]));
+  const tb = el("tbody");
+  RICK_GROUPS.forEach((gname, gi) => {
+    tb.appendChild(el("tr", { class: "rkgroup" }, [el("th", { colspan: "5", text: gname })]));
+    RICK.filter(c => c.g === gi).forEach(c => {
+      const key = "ceph_" + c.k;
+      const val = el("input", { "data-id": key, inputmode: "decimal", "aria-label": "Giá trị " + c.label, autocomplete: "off" });
+      const nIn = el("input", { value: String(norms[c.k].norm), inputmode: "decimal", "aria-label": "Giá trị chuẩn " + c.label });
+      const sIn = el("input", { value: String(norms[c.k].sd), inputmode: "decimal", "aria-label": "SD " + c.label });
+      const out = el("span", { class: "interp", "data-interp": c.k });
+      val.addEventListener("input", () => { state[key] = val.value; changed(true); });
+      const saveNorm = () => {
+        const n = parseFloat(nIn.value), s = parseFloat(sIn.value);
+        if (isFinite(n)) norms[c.k].norm = n;
+        if (isFinite(s)) norms[c.k].sd = s;
+        store.set(LS_NORMS, JSON.stringify(norms));
+        changed(true);
+      };
+      nIn.addEventListener("input", saveNorm); sIn.addEventListener("input", saveNorm);
+      normInputs[c.k] = { nIn, sIn };
+      tb.appendChild(el("tr", null, [
+        el("td", { text: c.label + " (" + c.unit + ")" }),
+        el("td", null, [val]), el("td", null, [nIn]), el("td", null, [sIn]), el("td", null, [out])
+      ]));
+    });
   });
   t.appendChild(tb); tw.appendChild(t); wrap.appendChild(tw);
   return wrap;
@@ -35061,6 +35140,7 @@ function sectionProgress(sec) {
     if (["single", "multi", "num", "text", "date", "teeth"].includes(f.t) && f.id && !f.cls) { total++; if (done(state[f.id])) filled++; }
     else if (f.t === "anchor4") { total++; if (QUADS.some(([q]) => has(state["anc_" + q]))) filled++; }
     else if (f.t === "ceph") { total++; if (CEPH.some(c => has(state["ceph_" + c.k]))) filled++; }
+    else if (f.t === "rick") { total++; if (RICK.some(c => has(state["ceph_" + c.k]))) filled++; }
     else if (f.t === "movement") { total++; if (Object.keys(state).some(k => /^mv_/.test(k) && has(state[k]))) filled++; }
   });
   walk(sec.fields);
@@ -35267,6 +35347,22 @@ function buildModel(s) {
     if (anb && anb.cls === "n" && !findings.length) findings.push(anb.meaning);
     if (findings.length) B.push({ t: "lead", label: "Tóm tắt phim sọ mặt: ", text: joinList(findings.map((x, i) => i ? lcm(x) : x)) + "." });
     B.push({ t: "note", text: "Bộ giá trị chuẩn: " + (s.cephset || "Steiner (chuẩn)") });
+  }
+  const rkHas = RICK.some(c => has(s["ceph_" + c.k]));
+  if (rkHas) {
+    const rows = [];
+    RICK_GROUPS.forEach((gname, gi) => {
+      const gr = RICK.filter(c => c.g === gi && has(s["ceph_" + c.k])).map(c => {
+        const r = interp(c.k, s["ceph_" + c.k]);
+        return [c.label + " (" + c.unit + ")", String(s["ceph_" + c.k]).trim(), norms[c.k].norm + " ± " + norms[c.k].sd, r ? (r.cls === "n" && r.meaning ? r.meaning : r.text + (r.meaning ? " – " + lcm(r.meaning) : "")) : ""];
+      });
+      if (gr.length) { rows.push([gname.toUpperCase(), "", "", ""]); gr.forEach(r => rows.push(r)); }
+    });
+    B.push({ t: "sub", text: "Phân tích Ricketts" });
+    B.push({ t: "table", kind: "ceph", head: ["Chỉ số", "Giá trị", "Chuẩn", "Diễn giải"], rows });
+    const rf = [];
+    RICK.forEach(c => { const r = interp(c.k, s["ceph_" + c.k]); if (r && r.cls !== "n" && r.meaning && !rf.includes(r.meaning)) rf.push(r.meaning); });
+    if (rf.length) B.push({ t: "lead", label: "Tóm tắt phân tích Ricketts: ", text: joinList(rf.map((x, i) => i ? lcm(x) : x)) + "." });
   }
   if (s.cvm) B.push({ t: "lead", label: "Độ trưởng thành xương (CVM): ", text: s.cvm + " – " + CVM_TEXT[s.cvm] + "." });
   tag(c0, "ceph");
