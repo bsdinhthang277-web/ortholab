@@ -33905,9 +33905,11 @@ const RICK = [
 ];
 const ALLCEPH = CEPH.concat(RICK);
 
-const isSurg = s => s.approach === "Phẫu thuật chỉnh hình xương (orthognathic)";
-const isExtr = s => s.approach === "Che giấu (camouflage) có nhổ răng";
+const isSurg = s => s.approach === "Chỉnh nha + phẫu thuật hàm";
+const isExtr = s => !!s.approach && !isSurg(s) && s.ns_ext === "Có nhổ răng";
 const isNonSurg = s => !!s.approach && !isSurg(s);
+const isPerio = s => s.approach === "Chỉnh nha + phẫu thuật nha chu";
+const PERIO_SURG = ["Ghép mô liên kết", "Ghép lợi tự do", "Cắt lợi / tạo hình lợi", "Làm dài thân răng", "Cắt phanh môi / phanh lưỡi", "Chỉnh nha tăng tốc có ghép xương (PAOO)", "Cắt sợi trên mào xương (CSF)", "Bộc lộ răng ngầm"];
 const isGrowth = s => s.approach === "Điều chỉnh tăng trưởng";
 const isPreSurg = s => isSurg(s) && /^Chỉnh nha tiền phẫu/.test(s.presurg || "");
 const MANDIR = ["Đưa ra trước", "Đẩy lùi"];
@@ -34141,7 +34143,10 @@ const SCHEMA = [
   { id: "treatment", title: "Kế hoạch điều trị", fields: [
     { t: "suggest" },
     { t: "single", id: "approach", label: "Hướng điều trị", opts: [
-      "Phẫu thuật chỉnh hình xương (orthognathic)", "Che giấu (camouflage) có nhổ răng", "Che giấu (camouflage) không nhổ răng", "Điều chỉnh tăng trưởng" ] },
+      "Chỉnh nha đơn thuần", "Chỉnh nha + phẫu thuật hàm", "Chỉnh nha + phẫu thuật nha chu", "Điều chỉnh tăng trưởng" ] },
+    { t: "multi", id: "perio_surg", label: "Phẫu thuật nha chu", when: isPerio, opts: PERIO_SURG },
+    { t: "single", id: "perio_time", label: "Thời điểm phẫu thuật nha chu", when: isPerio, opts: ["Trước khi gắn khí cụ", "Trong quá trình chỉnh nha", "Sau khi tháo khí cụ"] },
+    { t: "single", id: "ns_ext", label: "Nhổ răng", when: s => hasAppr(s) && !isSurg(s), opts: ["Có nhổ răng", "Không nhổ răng"] },
     { t: "multi", id: "phase1", label: "Giai đoạn 1 – chuẩn bị răng miệng", opts: [
       "Cải thiện và duy trì vệ sinh răng miệng", "Trám/phục hồi các răng sâu", "Điều trị nha chu",
       "Điều trị tủy khi cần", "Nhổ răng số 8" ] },
@@ -34277,7 +34282,7 @@ const EXAMPLE = {
   p_skel: ["Kiểu xương Class I", "Nhô hai hàm"], o_skel: ["Điều chỉnh biến dạng xương"],
   p_dent: ["Răng cửa trên và dưới nhô ra trước"], o_dent: ["Đạt độ cắn chìa và cắn phủ phù hợp", "Cải thiện vệ sinh răng miệng"],
   p_soft: ["Môi trên nhô", "Môi dưới nhô", "Môi không khép kín", "Cười hở lợi"], o_soft: ["Cải thiện thẩm mỹ mặt nhìn ngang", "Cải thiện vị trí môi"],
-  approach: "Phẫu thuật chỉnh hình xương (orthognathic)", phase1: ["Cải thiện và duy trì vệ sinh răng miệng", "Trám/phục hồi các răng sâu"],
+  approach: "Chỉnh nha + phẫu thuật hàm", phase1: ["Cải thiện và duy trì vệ sinh răng miệng", "Trám/phục hồi các răng sâu"],
   presurg: "Phẫu thuật trước (surgery-first, không chỉnh nha tiền phẫu)", simref: "Có",
   maxsurg: "Le Fort I (3 mảnh)", ext: ["UR4", "UL4"], sf_ext: "Có nhổ răng",
   maxsite: ["Tại vị trí nhổ răng hàm nhỏ thứ nhất (phải)", "Tại vị trí nhổ răng hàm nhỏ thứ nhất (trái)"],
@@ -35193,9 +35198,9 @@ function computeSuggestion(s) {
   if (growth === "growing" && cls === "Class III") return { key: "g3", basis, text: "Bệnh nhân có thể vẫn còn tăng trưởng. Có thể cân nhắc kéo hàm trên ra trước (face mask kèm RME).",
     actions: [{ label: "Chọn điều chỉnh tăng trưởng (face mask)", set: { approach: "Điều chỉnh tăng trưởng", growthapp: "Face mask kèm RME" } }] };
   if (growth === "adult" && severe) return { key: "as", basis, text: "Ở người trưởng thành, bất tương xứng xương ở mức độ này thường cần phẫu thuật chỉnh hình xương.",
-    actions: [{ label: "Chọn phẫu thuật chỉnh hình xương", set: { approach: "Phẫu thuật chỉnh hình xương (orthognathic)" } }] };
+    actions: [{ label: "Chọn phẫu thuật chỉnh hình xương", set: { approach: "Chỉnh nha + phẫu thuật hàm" } }] };
   if (growth === "adult") return { key: "am", basis, text: "Ở người trưởng thành với mức bất tương xứng trung bình, có thể điều trị che giấu (camouflage). Cân nhắc phẫu thuật nếu thẩm mỹ mặt nhìn ngang là mối quan tâm chính.",
-    actions: [{ label: "Che giấu có nhổ răng", set: { approach: "Che giấu (camouflage) có nhổ răng" } }, { label: "Phẫu thuật chỉnh hình xương", set: { approach: "Phẫu thuật chỉnh hình xương (orthognathic)" } }] };
+    actions: [{ label: "Chỉnh nha đơn thuần có nhổ răng", set: { approach: "Chỉnh nha đơn thuần", ns_ext: "Có nhổ răng" } }, { label: "Phẫu thuật chỉnh hình xương", set: { approach: "Chỉnh nha + phẫu thuật hàm" } }] };
   return { key: "late", basis, text: "Tăng trưởng có thể gần hoàn tất. Nên xác định giai đoạn CVM trên phim sọ mặt để quyết định giữa điều chỉnh tăng trưởng và che giấu hoặc phẫu thuật.", actions: [] };
 }
 function refreshSuggestion() {
@@ -35441,8 +35446,9 @@ function buildModel(s) {
   // Các giai đoạn
   if (has(s.approach) || has(s.phase1)) B.push({ t: "sub", text: "Kế hoạch điều trị đề xuất" });
   if (has(s.approach)) {
-    const ov = [["Hướng điều trị", s.approach]];
+    const ov = [["Hướng điều trị", s.approach + (!isSurg(s) && s.ns_ext ? " (" + lc(s.ns_ext) + ")" : "")]];
     if (isGrowth(s) && has(s.growthapp)) ov.push(["Khí cụ tăng trưởng", s.growthapp]);
+    if (isPerio(s) && has(s.perio_surg)) ov.push(["Phẫu thuật nha chu", cap(joinList(s.perio_surg.map(lc))) + (has(s.perio_time) ? " (" + lc(s.perio_time) + ")" : "")]);
     if (has(s.appliance)) ov.push(["Khí cụ chỉnh nha", s.appliance]);
     const anc0 = anchorText(s); if (anc0) ov.push(["Neo chặn", cap(anc0)]);
     if (has(s.visit)) ov.push(["Lịch tái khám", s.visit]);
@@ -35567,12 +35573,17 @@ function buildModel(s) {
       B.push({ t: "phase", text: "Giai đoạn " + ph++ + " – Điều chỉnh tăng trưởng" });
       B.push({ t: "ul", items: [has(s.growthapp) ? s.growthapp : "Khí cụ chức năng / chỉnh hình xương"] });
     }
-    B.push({ t: "phase", text: "Giai đoạn " + ph++ + " – Chỉnh nha toàn diện" + (isGrowth(s) ? "" : " (" + lc(s.approach) + ")") });
+    const pItems = isPerio(s) ? (has(s.perio_surg) ? s.perio_surg.slice() : ["Phẫu thuật nha chu (sẽ xác định cụ thể)"]) : null;
+    const pPhase = () => { B.push({ t: "phase", text: "Giai đoạn " + ph++ + " – Phẫu thuật nha chu" }); B.push({ t: "ul", items: pItems }); };
+    if (pItems && s.perio_time === "Trước khi gắn khí cụ") pPhase();
+    B.push({ t: "phase", text: "Giai đoạn " + ph++ + " – Chỉnh nha toàn diện" + (s.ns_ext ? " (" + lc(s.ns_ext) + ")" : "") });
     const it = [];
     if (isExtr(s) && has(s.ext)) it.push(["Nhổ răng", cap(teethText(s.ext))]);
     it.push(...orthoItems(s));
     it.push(...mechItems(s, false, true));
+    if (pItems && s.perio_time === "Trong quá trình chỉnh nha") it.push(["Phẫu thuật nha chu", cap(joinList(pItems.map(lc)))]);
     B.push({ t: "ul", items: it });
+    if (pItems && s.perio_time !== "Trước khi gắn khí cụ" && s.perio_time !== "Trong quá trình chỉnh nha") pPhase();
   }
   if (has(s.retention)) { B.push({ t: "phase", text: "Giai đoạn " + ph++ + " – Duy trì" }); B.push({ t: "ul", items: s.retention }); }
   if (!has(s.approach)) kv("Thời gian điều trị dự kiến", has(s.duration) ? String(s.duration).trim() + " tháng" : "");
@@ -35690,10 +35701,14 @@ function buildPatientModel(s, lang) {
   } else if (isGrowth(s)) {
     T("Dùng khí cụ hướng dẫn tăng trưởng trong giai đoạn xương hàm còn phát triển", "A growth-guiding appliance while the jaws are still growing");
     T("Sau đó gắn khí cụ chỉnh nha để sắp thẳng răng", "Then braces to line up the teeth");
+  } else if (isPerio(s)) {
+    T("Chỉnh nha" + (s.ns_ext === "Có nhổ răng" ? " có nhổ một số răng" : "") + ", kết hợp tiểu phẫu nha chu (lợi, xương quanh răng)", "Braces" + (s.ns_ext === "Có nhổ răng" ? " with removal of some teeth" : "") + ", combined with minor gum/bone surgery");
   } else if (isExtr(s)) {
     T("Chỉnh nha có nhổ một số răng để tạo khoảng", "Braces with removal of some teeth to make space");
-  } else if (s.approach) {
+  } else if (s.approach && s.ns_ext === "Không nhổ răng") {
     T("Chỉnh nha không nhổ răng", "Braces without removing teeth");
+  } else if (s.approach) {
+    T("Chỉnh nha", "Orthodontic treatment with braces");
   }
   if (s.appliance === "Máng chỉnh nha trong suốt (aligner)") T("Điều trị bằng máng chỉnh nha trong suốt", "Treatment with clear aligners");
   else if (s.appliance) T("Khí cụ chỉnh nha cố định (mắc cài)", "Fixed braces");
@@ -37013,46 +37028,46 @@ const TEMPLATES = [
   { name: "Ca ví dụ", desc: "Một ca phẫu thuật hai hàm đã hoàn chỉnh, dùng để xem cách phần mềm hoạt động.", example: true },
   { name: "Class III – phẫu thuật hai hàm", desc: "Mặt nhìn ngang lõm, cắn chìa ngược, giải bù trừ tiền phẫu, Le Fort I + BSSO đẩy lùi.", state: {
     pattern: "Class III", convexity: "Lõm", chin: "Nhô", molar_r: "Class III", molar_l: "Class III", canine_r: "Class III", canine_l: "Class III",
-    incisors: "Class III", crossbite: ["Răng trước"], approach: "Phẫu thuật chỉnh hình xương (orthognathic)", presurg: "Chỉnh nha tiền phẫu (giải bù trừ và sắp thẳng)", ps_ext: "Không nhổ răng",
+    incisors: "Class III", crossbite: ["Răng trước"], approach: "Chỉnh nha + phẫu thuật hàm", presurg: "Chỉnh nha tiền phẫu (giải bù trừ và sắp thẳng)", ps_ext: "Không nhổ răng",
     appliance: "Khí cụ cố định – MBT 0.022\"", maxsurg: "Le Fort I (1 mảnh)", mansurg: "BSSO đẩy lùi", mansym: "Đối xứng", simref: "Có",
     phase1: ["Cải thiện và duy trì vệ sinh răng miệng"], retention: ["Hàm duy trì cố định mặt trong hàm trên và hàm dưới", "Hàm duy trì trong suốt (vacuum-formed) hàm trên và hàm dưới"],
     comments: ["Cố định vững chắc (rigid fixation) để bảo đảm ổn định", "Vui lòng thực hiện hàm trên trước, sau đó đến hàm dưới"] } },
   { name: "Class II – phẫu thuật hai hàm", desc: "Mặt nhìn ngang lồi, hàm dưới lùi, giải bù trừ tiền phẫu, Le Fort I + BSSO đưa ra trước + tạo hình cằm.", state: {
     pattern: "Class II", convexity: "Lồi", chin: "Lùi", molar_r: "Class II", molar_l: "Class II", canine_r: "Class II", canine_l: "Class II",
-    incisors: "Class II div 1", approach: "Phẫu thuật chỉnh hình xương (orthognathic)", presurg: "Chỉnh nha tiền phẫu (giải bù trừ và sắp thẳng)", ps_ext: "Không nhổ răng",
+    incisors: "Class II div 1", approach: "Chỉnh nha + phẫu thuật hàm", presurg: "Chỉnh nha tiền phẫu (giải bù trừ và sắp thẳng)", ps_ext: "Không nhổ răng",
     appliance: "Khí cụ cố định – MBT 0.022\"", maxsurg: "Le Fort I (1 mảnh)", mansurg: "BSSO đưa ra trước", mansym: "Đối xứng", genio: ["Đưa ra trước"], simref: "Có",
     phase1: ["Cải thiện và duy trì vệ sinh răng miệng"], retention: ["Hàm duy trì cố định mặt trong hàm trên và hàm dưới", "Hàm duy trì trong suốt (vacuum-formed) hàm trên và hàm dưới"],
     comments: ["Cố định vững chắc (rigid fixation) để bảo đảm ổn định", "Vui lòng thực hiện hàm trên trước, sau đó đến hàm dưới"] } },
   { name: "Class II – một hàm (đưa hàm dưới ra trước)", desc: "Hàm dưới lùi, hàm trên bình thường: giải bù trừ tiền phẫu, chỉ BSSO đưa ra trước.", state: {
     pattern: "Class II", convexity: "Lồi", chin: "Lùi", molar_r: "Class II", molar_l: "Class II", canine_r: "Class II", canine_l: "Class II",
-    incisors: "Class II div 1", approach: "Phẫu thuật chỉnh hình xương (orthognathic)", presurg: "Chỉnh nha tiền phẫu (giải bù trừ và sắp thẳng)", ps_ext: "Không nhổ răng",
+    incisors: "Class II div 1", approach: "Chỉnh nha + phẫu thuật hàm", presurg: "Chỉnh nha tiền phẫu (giải bù trừ và sắp thẳng)", ps_ext: "Không nhổ răng",
     appliance: "Khí cụ cố định – MBT 0.022\"", maxsurg: "Không", mansurg: "BSSO đưa ra trước", mansym: "Đối xứng", simref: "Có",
     phase1: ["Cải thiện và duy trì vệ sinh răng miệng"], retention: ["Hàm duy trì cố định mặt trong hàm trên và hàm dưới", "Hàm duy trì trong suốt (vacuum-formed) hàm trên và hàm dưới"],
     comments: ["Cố định vững chắc (rigid fixation) để bảo đảm ổn định"] } },
   { name: "Class III – một hàm (đưa hàm trên ra trước)", desc: "Thiểu phát hàm trên kèm cắn chìa ngược: giải bù trừ tiền phẫu, chỉ Le Fort I đưa ra trước.", state: {
     pattern: "Class III", convexity: "Lõm", molar_r: "Class III", molar_l: "Class III", canine_r: "Class III", canine_l: "Class III",
-    incisors: "Class III", crossbite: ["Răng trước"], approach: "Phẫu thuật chỉnh hình xương (orthognathic)", presurg: "Chỉnh nha tiền phẫu (giải bù trừ và sắp thẳng)", ps_ext: "Không nhổ răng",
+    incisors: "Class III", crossbite: ["Răng trước"], approach: "Chỉnh nha + phẫu thuật hàm", presurg: "Chỉnh nha tiền phẫu (giải bù trừ và sắp thẳng)", ps_ext: "Không nhổ răng",
     appliance: "Khí cụ cố định – MBT 0.022\"", maxsurg: "Le Fort I (1 mảnh)", mv_UR6_ap_d: "Ra trước", mv_UR3_ap_d: "Ra trước", "mv_Răng cửa_ap_d": "Ra trước", mv_UL3_ap_d: "Ra trước", mv_UL6_ap_d: "Ra trước", mansurg: "Không", simref: "Có",
     phase1: ["Cải thiện và duy trì vệ sinh răng miệng"], retention: ["Hàm duy trì cố định mặt trong hàm trên và hàm dưới", "Hàm duy trì trong suốt (vacuum-formed) hàm trên và hàm dưới"],
     comments: ["Cố định vững chắc (rigid fixation) để bảo đảm ổn định"] } },
   { name: "Class III – một hàm (đẩy lùi hàm dưới)", desc: "Hàm dưới nhô, hàm trên bình thường: giải bù trừ tiền phẫu, chỉ BSSO đẩy lùi.", state: {
     pattern: "Class III", convexity: "Lõm", chin: "Nhô", molar_r: "Class III", molar_l: "Class III", canine_r: "Class III", canine_l: "Class III",
-    incisors: "Class III", crossbite: ["Răng trước"], approach: "Phẫu thuật chỉnh hình xương (orthognathic)", presurg: "Chỉnh nha tiền phẫu (giải bù trừ và sắp thẳng)", ps_ext: "Không nhổ răng",
+    incisors: "Class III", crossbite: ["Răng trước"], approach: "Chỉnh nha + phẫu thuật hàm", presurg: "Chỉnh nha tiền phẫu (giải bù trừ và sắp thẳng)", ps_ext: "Không nhổ răng",
     appliance: "Khí cụ cố định – MBT 0.022\"", maxsurg: "Không", mansurg: "BSSO đẩy lùi", mansym: "Đối xứng", simref: "Có",
     phase1: ["Cải thiện và duy trì vệ sinh răng miệng"], retention: ["Hàm duy trì cố định mặt trong hàm trên và hàm dưới", "Hàm duy trì trong suốt (vacuum-formed) hàm trên và hàm dưới"],
     comments: ["Cố định vững chắc (rigid fixation) để bảo đảm ổn định"] } },
   { name: "Class II div 1 – che giấu, nhổ R4 trên", desc: "Tăng độ cắn chìa, nhổ hai răng hàm nhỏ thứ nhất trên, tương quan R6 Class II điều trị.", state: {
     pattern: "Class II", convexity: "Lồi", molar_r: "Class II", molar_l: "Class II", molar_r_u: "Trọn đơn vị", molar_l_u: "Trọn đơn vị", canine_r: "Class II", canine_l: "Class II",
-    incisors: "Class II div 1", approach: "Che giấu (camouflage) có nhổ răng", ext: ["UR4", "UL4"], appliance: "Khí cụ cố định – MBT 0.022\"",
+    incisors: "Class II div 1", approach: "Chỉnh nha đơn thuần", ns_ext: "Có nhổ răng", ext: ["UR4", "UL4"], appliance: "Khí cụ cố định – MBT 0.022\"",
     anc_UR: "Tối đa (TADs)", anc_UL: "Tối đa (TADs)", anc_LR: "Trung bình", anc_LL: "Trung bình",
     o_dent: ["Đạt tương quan R3 Class I với R6 Class II điều trị"], retention: ["Hàm duy trì cố định mặt trong hàm trên và hàm dưới", "Hàm duy trì trong suốt (vacuum-formed) hàm trên và hàm dưới"] } },
   { name: "Nhô hai hàm – nhổ 4 răng hàm nhỏ", desc: "Môi và răng cửa nhô, nhổ cả bốn răng hàm nhỏ thứ nhất, neo chặn tối đa.", state: {
     pattern: "Class I", convexity: "Lồi", ulip: "Nhô", llip: "Nhô", lips: "Không khép kín", molar_r: "Class I", molar_l: "Class I", canine_r: "Class I", canine_l: "Class I",
-    incisors: "Class I", p_skel: ["Nhô hai hàm"], approach: "Che giấu (camouflage) có nhổ răng", ext: ["UR4", "UL4", "LR4", "LL4"], appliance: "Khí cụ cố định – MBT 0.022\"",
+    incisors: "Class I", p_skel: ["Nhô hai hàm"], approach: "Chỉnh nha đơn thuần", ns_ext: "Có nhổ răng", ext: ["UR4", "UL4", "LR4", "LL4"], appliance: "Khí cụ cố định – MBT 0.022\"",
     anc_UR: "Tối đa (TADs)", anc_UL: "Tối đa (TADs)", anc_LR: "Tối đa (TADs)", anc_LL: "Tối đa (TADs)", retention: ["Hàm duy trì cố định mặt trong hàm trên và hàm dưới"] } },
   { name: "Chen chúc – không nhổ răng", desc: "Class I chen chúc nhẹ, sắp thẳng không nhổ răng, mài kẽ khi cần.", state: {
     pattern: "Class I", convexity: "Thẳng", molar_r: "Class I", molar_l: "Class I", canine_r: "Class I", canine_l: "Class I", incisors: "Class I",
-    crowd_u: "Chen chúc nhẹ", crowd_l: "Chen chúc nhẹ", approach: "Che giấu (camouflage) không nhổ răng", appliance: "Khí cụ cố định – MBT 0.022\"",
+    crowd_u: "Chen chúc nhẹ", crowd_l: "Chen chúc nhẹ", approach: "Chỉnh nha đơn thuần", ns_ext: "Không nhổ răng", appliance: "Khí cụ cố định – MBT 0.022\"",
     anc_UR: "Trung bình", anc_UL: "Trung bình", anc_LR: "Trung bình", anc_LL: "Trung bình", adjuncts: ["Mài kẽ răng (IPR)"], retention: ["Hàm duy trì cố định mặt trong hàm trên và hàm dưới"] } },
   { name: "Class II đang tăng trưởng – khí cụ chức năng", desc: "Hàm dưới lùi ở bệnh nhân đang tăng trưởng: twin block, sau đó khí cụ cố định.", state: {
     pattern: "Class II", convexity: "Lồi", chin: "Lùi", molar_r: "Class II", molar_l: "Class II", canine_r: "Class II", canine_l: "Class II", incisors: "Class II div 1",
@@ -37062,7 +37077,7 @@ const TEMPLATES = [
     approach: "Điều chỉnh tăng trưởng", growthapp: "Face mask kèm RME", appliance: "Khí cụ cố định – MBT 0.022\"", retention: ["Hàm duy trì cố định mặt trong hàm trên và hàm dưới"] } },
   { name: "Cắn hở phía trước – phẫu thuật", desc: "Mặt dài kèm cắn hở: Le Fort I làm lún phía sau và BSSO đưa ra trước.", state: {
     pattern: "Class II", convexity: "Lồi", lfh: "Tăng", mmpa_clin: "Tăng", lips: "Không khép kín", bite: "Cắn hở",
-    p_skel: ["Tăng kích thước dọc hàm trên phía sau"], approach: "Phẫu thuật chỉnh hình xương (orthognathic)", presurg: "Chỉnh nha tiền phẫu (giải bù trừ và sắp thẳng)", ps_ext: "Không nhổ răng",
+    p_skel: ["Tăng kích thước dọc hàm trên phía sau"], approach: "Chỉnh nha + phẫu thuật hàm", presurg: "Chỉnh nha tiền phẫu (giải bù trừ và sắp thẳng)", ps_ext: "Không nhổ răng",
     appliance: "Khí cụ cố định – MBT 0.022\"", maxsurg: "Le Fort I (1 mảnh)", maxrot: "Ngược chiều kim đồng hồ", mansurg: "BSSO đưa ra trước", mansym: "Đối xứng", genio: ["Đưa ra trước"],
     retention: ["Hàm duy trì cố định mặt trong hàm trên và hàm dưới", "Hàm duy trì trong suốt (vacuum-formed) hàm trên và hàm dưới"], comments: ["Cố định vững chắc (rigid fixation) để bảo đảm ổn định"] } }
 ];
@@ -37126,6 +37141,7 @@ $("#vs-preview").addEventListener("click", () => setView("preview"));
 
 /* ---------------- Updating older drafts and files ---------------- */
 function migrate() {
+{ const A = { "Phẫu thuật chỉnh hình xương (orthognathic)": ["Chỉnh nha + phẫu thuật hàm"], "Che giấu (camouflage) có nhổ răng": ["Chỉnh nha đơn thuần", "Có nhổ răng"], "Che giấu (camouflage) không nhổ răng": ["Chỉnh nha đơn thuần", "Không nhổ răng"], }; const m = A[state.approach]; if (m) { state.approach = m[0]; if (m[1] && !state.ns_ext) state.ns_ext = m[1]; } } // hướng điều trị mới
 if (/Saudi|Ai C\u1eadp/.test(state.cephset || "")) state.cephset = "Steiner (chu\u1ea9n)"; // bộ chuẩn đã bỏ -> về Steiner
 { const fx = v => typeof v === "string" ? v.replace(/n\u01b0\u1edbu/g, "l\u1ee3i").replace(/N\u01b0\u1edbu/g, "L\u1ee3i") : Array.isArray(v) ? v.map(fx) : v; for (const k in state) state[k] = fx(state[k]); } // đổi "nướu" -> "lợi" trong hồ sơ cũ
 { const W = [["Th\u1eeba", "T\u0103ng"], ["th\u1eeba", "t\u0103ng"], ["v\u00f9ng tr\u01b0\u1edbc", "ph\u00eda tr\u01b0\u1edbc"], ["v\u00f9ng sau", "ph\u00eda sau"], ["chi\u1ec1u d\u1ecdc", "k\u00edch th\u01b0\u1edbc d\u1ecdc"]]; const fx = v => typeof v === "string" ? W.reduce((t, [a, b]) => t.split(a).join(b), v) : Array.isArray(v) ? v.map(fx) : v; for (const k in state) state[k] = fx(state[k]); } // đổi từ ngữ cũ trong hồ sơ cũ (2026-12-18)
